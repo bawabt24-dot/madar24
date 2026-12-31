@@ -12,7 +12,6 @@ import {
   ChevronDown,
   Menu,
   X,
-  PenSquare,
 } from "lucide-react";
 
 interface NavCategory {
@@ -94,13 +93,6 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
               className="font-extrabold text-gray-900 hover:text-[#c90000]"
             >
               مدار <span className="text-[#c90000]">24</span>
-            </Link>
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1 rounded bg-gray-200 px-2 py-0.5 font-semibold text-gray-800 transition hover:bg-[#c90000] hover:text-white"
-            >
-              <PenSquare className="h-3 w-3" />
-              <span>غرفة الأخبار</span>
             </Link>
             <span className="hidden items-center gap-1 text-gray-600 sm:inline-flex">
               <Megaphone className="h-3.5 w-3.5 text-[#c90000]" />

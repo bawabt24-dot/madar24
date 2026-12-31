@@ -23,10 +23,10 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
           </div>
           <div className="flex items-center gap-2 text-xs font-bold text-gray-600">
             <Link
-              href="/admin"
+              href="/search"
               className="rounded border border-gray-300 bg-white px-4 py-2 transition hover:border-[#c90000] hover:text-[#c90000]"
             >
-              دخول المحررين والصحفيين
+              أرشيف الأخبار
             </Link>
           </div>
         </div>
@@ -78,8 +78,8 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
             <Link href="/search" className="hover:text-white">
               الأرشيف والبحث
             </Link>
-            <Link href="/admin" className="hover:text-white">
-              لوحة التحرير
+            <Link href="/category/breaking" className="hover:text-white">
+              أخبار عاجلة
             </Link>
           </div>
         </div>
