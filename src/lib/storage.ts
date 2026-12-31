@@ -27,17 +27,27 @@ export async function saveUploadedFile(file: File, userId: string) {
 
   const now = new Date();
   const folder = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  const targetDir = path.join(UPLOAD_ROOT, folder);
-  await fs.mkdir(targetDir, { recursive: true });
-
   const ext = path.extname(file.name) || `.${file.type.split("/")[1] || "bin"}`;
   const uniqueName = `${Date.now()}-${crypto.randomBytes(6).toString("hex")}${ext.toLowerCase()}`;
-  const filePath = path.join(targetDir, uniqueName);
 
   const arrayBuffer = await file.arrayBuffer();
-  await fs.writeFile(filePath, Buffer.from(arrayBuffer));
+  const buffer = Buffer.from(arrayBuffer);
 
-  const publicUrl = `/uploads/${folder}/${uniqueName}`;
+  let publicUrl = `/uploads/${folder}/${uniqueName}`;
+  let storageProvider = "local";
+
+  if (process.env.VERCEL === "1") {
+    if (file.size > 4 * 1024 * 1024) {
+      throw new Error("على استضافة Vercel المجانية، الحد الأقصى لحجم الصورة 4 ميجابايت.");
+    }
+    publicUrl = `data:${file.type};base64,${buffer.toString("base64")}`;
+    storageProvider = "vercel-inline";
+  } else {
+    const targetDir = path.join(UPLOAD_ROOT, folder);
+    await fs.mkdir(targetDir, { recursive: true });
+    const filePath = path.join(targetDir, uniqueName);
+    await fs.writeFile(filePath, buffer);
+  }
 
   const record = await prisma.media.create({
     data: {
@@ -46,7 +56,7 @@ export async function saveUploadedFile(file: File, userId: string) {
       url: publicUrl,
       mimeType: file.type,
       size: file.size,
-      storageProvider: "local",
+      storageProvider,
       uploadedById: userId,
     },
   });
