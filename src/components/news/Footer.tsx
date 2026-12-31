@@ -1,0 +1,89 @@
+import React from "react";
+import Link from "next/link";
+
+interface FooterCategory {
+  id: string;
+  name: string;
+  slug: string;
+}
+
+export default function Footer({ categories }: { categories: FooterCategory[] }) {
+  return (
+    <footer className="mt-12 w-full">
+      {/* Top Promo Strip */}
+      <div className="border-t border-gray-200 bg-[#f4f4f4]">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-4 py-5 md:flex-row">
+          <div className="flex items-center gap-3">
+            <span className="rounded bg-[#c90000] px-3 py-1 text-sm font-black text-white">
+              MADAR24
+            </span>
+            <p className="text-sm font-bold text-gray-800">
+              تابع تغطية مدار 24 الإخبارية لحظة بلحظة من أي مكان
+            </p>
+          </div>
+          <div className="flex items-center gap-2 text-xs font-bold text-gray-600">
+            <Link
+              href="/admin"
+              className="rounded border border-gray-300 bg-white px-4 py-2 transition hover:border-[#c90000] hover:text-[#c90000]"
+            >
+              دخول المحررين والصحفيين
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Directory */}
+      <div className="bg-[#363636] text-gray-200">
+        <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-4 py-8 md:grid-cols-4">
+          <div>
+            <div className="text-2xl font-black text-white">
+              مدار <span className="text-[#c90000]">24</span>
+            </div>
+            <p className="mt-2 text-xs leading-6 text-gray-400">
+              بوابة إخبارية عربية شاملة تقدم الخبر الموثوق والتحليل العميق في
+              السياسة والاقتصاد والرياضة والتكنولوجيا على مدار 24 ساعة.
+            </p>
+          </div>
+
+          <div className="md:col-span-3">
+            <h3 className="mb-3 border-b border-gray-600 pb-2 text-sm font-bold text-white">
+              أقسام مدار 24
+            </h3>
+            <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 md:grid-cols-4">
+              <Link href="/category/breaking" className="hover:text-red-400">
+                أخبار عاجلة
+              </Link>
+              {categories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/category/${cat.slug}`}
+                  className="hover:text-red-400"
+                >
+                  {cat.name}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Legal Bar */}
+      <div className="bg-[#222222] text-gray-400">
+        <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 px-4 py-3 text-xs sm:flex-row">
+          <p>© {new Date().getFullYear()} جميع الحقوق محفوظة لبوابة مدار 24 الإخبارية.</p>
+          <div className="flex items-center gap-4">
+            <Link href="/" className="hover:text-white">
+              الرئيسية
+            </Link>
+            <Link href="/search" className="hover:text-white">
+              الأرشيف والبحث
+            </Link>
+            <Link href="/admin" className="hover:text-white">
+              لوحة التحرير
+            </Link>
+          </div>
+        </div>
+      </div>
+    </footer>
+  );
+}

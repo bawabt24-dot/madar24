@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String    @id @default(cuid())
+  name               String
+  email              String    @unique
+  passwordHash       String
+  role               String    @default("WRITER") // ADMIN | EDITOR | WRITER
+  title              String    @default("محرر صحفي")
+  avatar             String?
+  bio                String?
+  isActive           Boolean   @default(true)
+  canPublishDirectly Boolean   @default(false)
+  articles           Article[]
+  media              Media[]
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model Category {
+  id         String    @id @default(cuid())
+  name       String
+  slug       String    @unique
+  order      Int       @default(0)
+  showInNav  Boolean   @default(true)
+  showOnHome Boolean   @default(true)
+  articles   Article[]
+  createdAt  DateTime  @default(now())
+}
+
+model Article {
+  id           String    @id @default(cuid())
+  title        String
+  subtitle     String?
+  slug         String    @unique
+  excerpt      String?
+  content      String
+  coverImage   String
+  imageCaption String?
+  status       String    @default("PENDING") // DRAFT | PENDING | PUBLISHED
+  isBreaking   Boolean   @default(false)
+  isFeatured   Boolean   @default(false)
+  isOpinion    Boolean   @default(false)
+  views        Int       @default(0)
+  tags         String    @default("")
+  categoryId   String
+  category     Category  @relation(fields: [categoryId], references: [id])
+  authorId     String
+  author       User      @relation(fields: [authorId], references: [id])
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Media {
+  id              String   @id @default(cuid())
+  filename        String
+  originalName    String
+  url             String
+  mimeType        String
+  size            Int
+  storageProvider String   @default("local")
+  uploadedById    String
+  uploadedBy      User     @relation(fields: [uploadedById], references: [id])
+  createdAt       DateTime @default(now())
+}
+
+model Poll {
+  id        String       @id @default(cuid())
+  question  String
+  isActive  Boolean      @default(true)
+  options   PollOption[]
+  createdAt DateTime     @default(now())
+}
+
+model PollOption {
+  id     String @id @default(cuid())
+  label  String
+  votes  Int    @default(0)
+  pollId String
+  poll   Poll   @relation(fields: [pollId], references: [id], onDelete: Cascade)
+}

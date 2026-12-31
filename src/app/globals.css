@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-cairo), "Cairo", "Segoe UI", Tahoma, sans-serif;
+  --color-brand-red: #c90000;
+  --color-brand-red-dark: #a30000;
+  --color-brand-dark: #2f2f2f;
+  --color-brand-darker: #222222;
+}
+
+/* Breaking news ticker animation */
+@keyframes ticker-scroll {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.article-body p {
+  margin-bottom: 1.15rem;
+  line-height: 1.95;
+  font-size: 1.075rem;
+  color: #1f2937;
+}
+
+.article-body h2 {
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #c90000;
+  margin-top: 1.75rem;
+  margin-bottom: 0.75rem;
+  padding-right: 0.75rem;
+  border-right: 4px solid #c90000;
+}
+
+.article-body ul {
+  list-style: disc;
+  padding-right: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.article-body li {
+  margin-bottom: 0.5rem;
+  line-height: 1.8;
+}
