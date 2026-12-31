@@ -454,6 +454,21 @@ async function main() {
     },
   ];
 
+  const photoMap: Record<string, string> = {
+    politics: "/images/news/politics-summit.jpg",
+    world: "/images/news/politics-summit.jpg",
+    economy: "/images/news/economy-bank.jpg",
+    sports: "/images/news/sports-stadium.jpg",
+    "world-football": "/images/news/sports-stadium.jpg",
+    tech: "/images/news/tech-medical.jpg",
+    health: "/images/news/tech-medical.jpg",
+    governorates: "/images/news/transport-train.jpg",
+    accidents: "/images/news/transport-train.jpg",
+    investigations: "/images/news/economy-bank.jpg",
+    arts: "/images/news/politics-summit.jpg",
+    opinions: "/images/news/politics-summit.jpg",
+  };
+
   for (let i = 0; i < articlesData.length; i++) {
     const item = articlesData[i];
     const [bg1, bg2] = paletteMap[item.category] || ["#1e293b", "#09090b"];
@@ -464,18 +479,23 @@ async function main() {
       "utf8"
     );
 
+    const coverImage =
+      item.slug === "gold-prices-global-markets-2027"
+        ? "/images/news/gold-market.jpg"
+        : photoMap[item.category] || `/images/seed/${imgFile}`;
+
     const publishedAt = new Date(Date.now() - i * 45 * 60 * 1000);
 
     await prisma.article.upsert({
       where: { slug: item.slug },
-      update: {},
+      update: { coverImage },
       create: {
         title: item.title,
         subtitle: item.subtitle || null,
         slug: item.slug,
         excerpt: item.excerpt,
         content: sampleBody(item.excerpt),
-        coverImage: `/images/seed/${imgFile}`,
+        coverImage,
         imageCaption: "صورة أرشيفية - مدار 24",
         status: "PUBLISHED",
         isBreaking: Boolean(item.isBreaking),
