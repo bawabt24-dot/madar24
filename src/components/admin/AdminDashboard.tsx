@@ -21,6 +21,7 @@ import {
   Copy,
   UserPlus,
   Shield,
+  KeyRound,
 } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
 
@@ -365,6 +366,25 @@ export default function AdminDashboard({
     }
   };
 
+  const handleChangePassword = async (targetUserId: string, targetName: string) => {
+    const newPass = prompt(`أدخل كلمة المرور الجديدة لـ (${targetName}) — 6 أحرف على الأقل:`);
+    if (!newPass) return;
+    if (newPass.trim().length < 6) {
+      showToast("كلمة المرور يجب أن تكون 6 أحرف على الأقل");
+      return;
+    }
+    const res = await fetch(`/api/users/${targetUserId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ password: newPass.trim() }),
+    });
+    if (res.ok) {
+      showToast(`تم تغيير كلمة مرور (${targetName}) بنجاح`);
+    } else {
+      showToast("تعذر تغيير كلمة المرور");
+    }
+  };
+
   const insertHtmlSnippet = (snippet: string) => {
     setContent((prev) => `${prev}\n${snippet}`);
   };
@@ -400,6 +420,14 @@ export default function AdminDashboard({
           </div>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => handleChangePassword(user.id, user.name)}
+              className="inline-flex items-center gap-1.5 rounded bg-[#383838] px-3 py-1.5 text-xs font-bold text-gray-100 hover:bg-[#4a4a4a]"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              <span>تغيير كلمة المرور</span>
+            </button>
             <Link
               href="/"
               target="_blank"
@@ -1058,6 +1086,7 @@ export default function AdminDashboard({
                       <th className="p-3">الأخبار</th>
                       <th className="p-3">نشر مباشر</th>
                       <th className="p-3">الحالة</th>
+                      <th className="p-3">كلمة المرور</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y">
@@ -1113,6 +1142,16 @@ export default function AdminDashboard({
                             }`}
                           >
                             {member.isActive ? "نشط" : "موقوف"}
+                          </button>
+                        </td>
+                        <td className="p-3">
+                          <button
+                            type="button"
+                            onClick={() => handleChangePassword(member.id, member.name)}
+                            className="inline-flex items-center gap-1 rounded bg-gray-100 px-2 py-1 font-bold text-gray-700 hover:bg-gray-200"
+                          >
+                            <KeyRound className="h-3 w-3" />
+                            <span>تغيير</span>
                           </button>
                         </td>
                       </tr>
