@@ -47,8 +47,8 @@ async function main() {
 
   // Avatars
   const avatars = [
-    { file: "admin.svg", initials: "ع م", bg: "#1e293b" },
-    { file: "editor.svg", initials: "ن س", bg: "#334155" },
+    { file: "admin.svg", initials: "ع ش", bg: "#1e293b" },
+    { file: "editor.svg", initials: "ح ص", bg: "#334155" },
     { file: "ahmed.svg", initials: "أ ي", bg: "#7f1d1d" },
     { file: "sara.svg", initials: "س م", bg: "#1e3a8a" },
     { file: "khaled.svg", initials: "خ ع", bg: "#064e3b" },
@@ -63,9 +63,12 @@ async function main() {
 
   const admin = await prisma.user.upsert({
     where: { email: "admin@madar24.com" },
-    update: {},
+    update: {
+      name: "عمرو الشناوي",
+      title: "رئيس التحرير والمدير العام",
+    },
     create: {
-      name: "عمر المنشاوي",
+      name: "عمرو الشناوي",
       email: "admin@madar24.com",
       passwordHash: adminPass,
       role: "ADMIN",
@@ -78,15 +81,18 @@ async function main() {
 
   const editor = await prisma.user.upsert({
     where: { email: "editor@madar24.com" },
-    update: {},
+    update: {
+      name: "حسام صلاح",
+      title: "مدير التحرير",
+    },
     create: {
-      name: "نورهان السعيد",
+      name: "حسام صلاح",
       email: "editor@madar24.com",
       passwordHash: editorPass,
       role: "EDITOR",
       title: "مدير التحرير",
       avatar: "/images/seed/editor.svg",
-      bio: "مديرة التحرير المسؤولة عن مراجعة الأخبار العاجلة والملفات السياسية.",
+      bio: "مدير التحرير المسؤول عن مراجعة الأخبار العاجلة والملفات السياسية.",
       canPublishDirectly: true,
     },
   });

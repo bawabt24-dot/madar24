@@ -232,12 +232,12 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
           <div className="flex flex-wrap items-center justify-center gap-6 text-center text-xs sm:text-sm">
             <div>
               <div className="font-bold text-[#c90000]">رئيس التحرير</div>
-              <div className="font-extrabold text-gray-800">عمر المنشاوي</div>
+              <div className="font-extrabold text-gray-800">عمرو الشناوي</div>
             </div>
             <div className="h-8 w-px bg-gray-200" />
             <div>
               <div className="font-bold text-[#c90000]">مدير التحرير</div>
-              <div className="font-extrabold text-gray-800">نورهان السعيد</div>
+              <div className="font-extrabold text-gray-800">حسام صلاح</div>
             </div>
           </div>
 
