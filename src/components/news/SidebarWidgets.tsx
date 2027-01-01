@@ -71,8 +71,30 @@ export default function SidebarWidgets({
   return (
     <aside className="flex flex-col gap-5">
       {/* Ad Slot */}
-      <div className="flex h-[250px] items-center justify-center rounded border border-dashed border-gray-300 bg-white text-xs font-bold text-gray-400">
-        مساحة إعلانية 300×250
+      <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded border border-red-200 bg-gradient-to-b from-[#2f2f2f] to-[#1f1f1f] p-5 text-center text-white shadow-sm">
+        <span className="rounded bg-[#c90000] px-3 py-1 text-xs font-black">
+          مساحة إعلانية 300×250
+        </span>
+        <div className="text-base font-black">
+          للاشتراك والإعلان على مدار 24
+        </div>
+        <p className="text-xs text-gray-300">
+          تواصل مع قسم الإعلانات والتسويق مباشرة:
+        </p>
+        <div className="flex flex-col gap-2 text-sm font-black" dir="ltr">
+          <a
+            href="tel:01068280897"
+            className="rounded bg-white px-4 py-1.5 text-[#c90000] transition hover:bg-red-50"
+          >
+            01068280897
+          </a>
+          <a
+            href="tel:01021915555"
+            className="rounded bg-[#c90000] px-4 py-1.5 text-white transition hover:bg-[#a30000]"
+          >
+            01021915555
+          </a>
+        </div>
       </div>
 
       {/* كتاب وآراء (Opinion & Writers) */}

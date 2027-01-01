@@ -12,6 +12,7 @@ import {
   ChevronDown,
   Menu,
   X,
+  Phone,
 } from "lucide-react";
 
 interface NavCategory {
@@ -94,9 +95,24 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
             >
               مدار <span className="text-[#c90000]">24</span>
             </Link>
-            <span className="hidden items-center gap-1 text-gray-600 sm:inline-flex">
+            <span className="hidden items-center gap-2 text-gray-700 sm:inline-flex">
               <Megaphone className="h-3.5 w-3.5 text-[#c90000]" />
-              <span>للإعلان والتواصل</span>
+              <span className="font-bold">للإعلان:</span>
+              <a
+                href="tel:01068280897"
+                dir="ltr"
+                className="font-extrabold text-[#c90000] hover:underline"
+              >
+                01068280897
+              </a>
+              <span className="text-gray-400">|</span>
+              <a
+                href="tel:01021915555"
+                dir="ltr"
+                className="font-extrabold text-[#c90000] hover:underline"
+              >
+                01021915555
+              </a>
             </span>
           </div>
 
@@ -233,8 +249,21 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
             </div>
           </div>
 
-          <div className="hidden h-14 w-64 items-center justify-center rounded border border-dashed border-gray-300 bg-gray-50 text-xs font-semibold text-gray-400 md:flex">
-            مساحة إعلانية 256×56
+          <div className="hidden flex-col items-center justify-center rounded border border-red-200 bg-gradient-to-l from-[#fff5f5] to-white px-4 py-2 text-center shadow-xs md:flex">
+            <div className="text-[11px] font-black text-[#c90000]">
+              احجز مساحتك الإعلانية على مدار 24
+            </div>
+            <div className="mt-1 flex items-center gap-2 text-xs font-extrabold text-gray-900" dir="ltr">
+              <a href="tel:01068280897" className="inline-flex items-center gap-1 hover:text-[#c90000]">
+                <Phone className="h-3 w-3 text-[#c90000]" />
+                01068280897
+              </a>
+              <span className="text-gray-300">|</span>
+              <a href="tel:01021915555" className="inline-flex items-center gap-1 hover:text-[#c90000]">
+                <Phone className="h-3 w-3 text-[#c90000]" />
+                01021915555
+              </a>
+            </div>
           </div>
         </div>
       </div>

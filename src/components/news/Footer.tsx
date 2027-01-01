@@ -21,13 +21,22 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
               تابع تغطية مدار 24 الإخبارية لحظة بلحظة من أي مكان
             </p>
           </div>
-          <div className="flex items-center gap-2 text-xs font-bold text-gray-600">
-            <Link
-              href="/search"
-              className="rounded border border-gray-300 bg-white px-4 py-2 transition hover:border-[#c90000] hover:text-[#c90000]"
+          <div className="flex flex-wrap items-center gap-3 text-xs font-extrabold text-gray-800">
+            <span className="text-[#c90000]">للإعلانات والتعاقدات:</span>
+            <a
+              href="tel:01068280897"
+              dir="ltr"
+              className="rounded border border-gray-300 bg-white px-3 py-1.5 transition hover:border-[#c90000] hover:text-[#c90000]"
             >
-              أرشيف الأخبار
-            </Link>
+              01068280897
+            </a>
+            <a
+              href="tel:01021915555"
+              dir="ltr"
+              className="rounded border border-gray-300 bg-white px-3 py-1.5 transition hover:border-[#c90000] hover:text-[#c90000]"
+            >
+              01021915555
+            </a>
           </div>
         </div>
       </div>
