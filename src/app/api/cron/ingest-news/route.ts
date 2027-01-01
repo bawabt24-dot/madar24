@@ -127,11 +127,14 @@ async function handleIngest(req: Request) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 
-  let autoPublish = false;
+  // Default to autoPublish = true so cron & automated runs publish directly
+  let autoPublish = true;
   try {
     if (req.method === "POST") {
       const body = await req.json().catch(() => ({}));
-      autoPublish = Boolean(body?.autoPublish);
+      if (body?.autoPublish !== undefined) {
+        autoPublish = Boolean(body.autoPublish);
+      }
     }
   } catch {
     // ignore
@@ -152,20 +155,65 @@ async function handleIngest(req: Request) {
     },
   ];
 
-  const [categories, adminUser] = await Promise.all([
+  const [categories, adminUser, rotationWriters] = await Promise.all([
     prisma.category.findMany(),
     prisma.user.findFirst({
       where: { role: "ADMIN", isActive: true },
       orderBy: { createdAt: "asc" },
     }),
+    prisma.user.findMany({
+      where: {
+        email: {
+          in: [
+            "islam@madar24.com",
+            "sabry@madar24.com",
+            "doha@madar24.com",
+            "moamen@madar24.com",
+          ],
+        },
+        isActive: true,
+      },
+      orderBy: { createdAt: "asc" },
+    }),
   ]);
 
-  const authorId = currentUser?.id || adminUser?.id;
-  if (!authorId || categories.length === 0) {
+  const fallbackAuthorId = currentUser?.id || adminUser?.id;
+  if (!fallbackAuthorId || categories.length === 0) {
     return NextResponse.json(
       { error: "لم يتم العثور على حساب محرر أو أقسام" },
       { status: 400 }
     );
+  }
+
+  const authorPool =
+    rotationWriters.length > 0
+      ? rotationWriters.map((w) => w.id)
+      : [fallbackAuthorId];
+  let authorIndex = 0;
+
+  function detectCategoryAndImage(
+    title: string,
+    defaultSlug: string,
+    defaultImage: string
+  ) {
+    if (/ذهب|نفط|دولار|بنك|بورصة|أسعار|اقتصاد|فائدة/.test(title)) {
+      return {
+        slug: "economy",
+        image: title.includes("ذهب")
+          ? "/images/news/gold-market.jpg"
+          : "/images/news/economy-bank.jpg",
+      };
+    }
+    if (/كرة|مباراة|دوري|منتخب|أهلي|زمالك|رياضة/.test(title)) {
+      return { slug: "sports", image: "/images/news/sports-stadium.jpg" };
+    }
+    if (/ذكاء اصطناعي|تكنولوجيا|هاتف|إنترنت|صحة|مستشفى/.test(title)) {
+      return { slug: "tech", image: "/images/news/tech-medical.jpg" };
+    }
+    if (/قطار|طريق|مرور|محافظة|طقس|أمطار/.test(title)) {
+      return { slug: "governorates", image: "/images/news/transport-train.jpg" };
+    }
+    return { slug: defaultSlug, image: defaultImage };
   }
 
   const catMap = new Map(categories.map((c) => [c.slug, c.id]));
@@ -211,6 +259,14 @@ async function handleIngest(req: Request) {
 <p>المصدر المرجعي: <a href="${item.link}" target="_blank" rel="noreferrer">${feed.name}</a></p>`;
 
         const status = autoPublish ? "PUBLISHED" : "PENDING";
+        const assignedAuthorId = authorPool[authorIndex % authorPool.length];
+        authorIndex++;
+
+        const detected = detectCategoryAndImage(
+          finalTitle,
+          feed.categorySlug,
+          feed.coverImage
+        );
 
         await prisma.article.create({
           data: {
@@ -219,15 +275,15 @@ async function handleIngest(req: Request) {
             slug: createArabicSlug(finalTitle),
             excerpt: finalExcerpt.slice(0, 260),
             content: finalContent,
-            coverImage: feed.coverImage,
+            coverImage: detected.image,
             imageCaption: `صورة أرشيفية - ${feed.name}`,
             status,
-            isBreaking: false,
+            isBreaking: autoPublish && createdCount < 2,
             isFeatured: false,
             isOpinion: false,
             tags: `مدار 24,${feed.name},أخبار اليوم`,
-            categoryId: catMap.get(feed.categorySlug) || fallbackCatId,
-            authorId,
+            categoryId: catMap.get(detected.slug) || fallbackCatId,
+            authorId: assignedAuthorId,
             publishedAt: autoPublish ? new Date() : null,
           },
         });

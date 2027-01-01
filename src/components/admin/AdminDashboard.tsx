@@ -603,14 +603,14 @@ export default function AdminDashboard({
                   <button
                     type="button"
                     disabled={ingesting}
-                    onClick={() => handleRunIngest(false)}
+                    onClick={() => handleRunIngest(true)}
                     className="inline-flex items-center gap-1.5 rounded bg-[#2f2f2f] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#444] disabled:opacity-50"
                   >
                     <Bot className="h-4 w-4 text-red-400" />
                     <span>
                       {ingesting
-                        ? "جاري سحب أخبار رويترز و(أ ش أ)..."
-                        : "سحب أخبار رويترز و(أ ش أ) للمراجعة"}
+                        ? "جاري سحب ونشر أخبار رويترز و(أ ش أ)..."
+                        : "سحب ونشر أخبار رويترز و(أ ش أ) تلقائياً"}
                     </span>
                   </button>
                 )}
