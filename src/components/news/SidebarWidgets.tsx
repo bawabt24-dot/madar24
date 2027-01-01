@@ -76,7 +76,7 @@ export default function SidebarWidgets({
           مساحة إعلانية 300×250
         </span>
         <div className="text-base font-black">
-          للاشتراك والإعلان على مدار 24
+          للاشتراك والإعلان على وكالة مصر 27
         </div>
         <p className="text-xs text-gray-300">
           تواصل مع قسم الإعلانات والتسويق مباشرة:

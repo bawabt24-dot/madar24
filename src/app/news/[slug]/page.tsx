@@ -31,14 +31,14 @@ export async function generateMetadata({
     select: { title: true, slug: true, excerpt: true, coverImage: true, status: true },
   });
   if (!article || article.status !== "PUBLISHED") {
-    return { title: "خبر غير موجود | مدار 24" };
+    return { title: "خبر غير موجود | وكالة مصر 27" };
   }
   const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://madar24.vercel.app"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://misr27.vercel.app"
   ).replace(/\/$/, "");
   const canonicalUrl = `${siteUrl}/news/${article.slug}`;
   return {
-    title: `${article.title} | مدار 24`,
+    title: `${article.title} | وكالة مصر 27`,
     description: article.excerpt || article.title,
     alternates: {
       canonical: canonicalUrl,
@@ -138,7 +138,7 @@ export default async function ArticlePage({
     .filter(Boolean);
 
   const readMins = estimateReadingMinutes(article.content);
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://madar24.com").replace(/\/$/, "");
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://misr27.vercel.app").replace(/\/$/, "");
   const fullArticleUrl = `${siteUrl}/news/${article.slug}`;
 
   const jsonLd = {
@@ -157,7 +157,7 @@ export default async function ArticlePage({
     ],
     publisher: {
       "@type": "Organization",
-      name: "مدار 24",
+      name: "وكالة مصر 27",
       url: siteUrl,
     },
     mainEntityOfPage: {

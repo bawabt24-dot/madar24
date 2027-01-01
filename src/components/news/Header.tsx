@@ -93,7 +93,7 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
               href="/"
               className="font-extrabold text-gray-900 hover:text-[#c90000]"
             >
-              مدار <span className="text-[#c90000]">24</span>
+              وكالة <span className="text-[#c90000]">مصر 27</span>
             </Link>
             <span className="hidden items-center gap-2 text-gray-700 sm:inline-flex">
               <Megaphone className="h-3.5 w-3.5 text-[#c90000]" />
@@ -225,11 +225,11 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-4 py-4 md:flex-row">
           <Link href="/" className="flex items-center gap-3">
             <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#c90000] text-white shadow-sm">
-              <span className="text-xl font-black tracking-tight">24</span>
+              <span className="text-xl font-black tracking-tight">27</span>
             </div>
             <div>
-              <div className="text-3xl font-black leading-none text-gray-900">
-                مدار <span className="text-[#c90000]">24</span>
+              <div className="text-2xl font-black leading-none text-gray-900 sm:text-3xl">
+                وكالة <span className="text-[#c90000]">مصر 27</span>
               </div>
               <div className="mt-1 text-[11px] font-semibold text-gray-500">
                 بوابة إخبارية مستقلة على مدار الساعة
@@ -237,7 +237,12 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
             </div>
           </Link>
 
-          <div className="flex flex-wrap items-center justify-center gap-6 text-center text-xs sm:text-sm">
+          <div className="flex flex-wrap items-center justify-center gap-4 text-center text-xs sm:gap-6 sm:text-sm">
+            <div>
+              <div className="font-bold text-[#c90000]">رئيس مجلس الإدارة</div>
+              <div className="font-extrabold text-gray-800">محمد حمزة</div>
+            </div>
+            <div className="h-8 w-px bg-gray-200" />
             <div>
               <div className="font-bold text-[#c90000]">رئيس التحرير</div>
               <div className="font-extrabold text-gray-800">عمرو الشناوي</div>
@@ -251,7 +256,7 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
 
           <div className="hidden flex-col items-center justify-center rounded border border-red-200 bg-gradient-to-l from-[#fff5f5] to-white px-4 py-2 text-center shadow-xs md:flex">
             <div className="text-[11px] font-black text-[#c90000]">
-              احجز مساحتك الإعلانية على مدار 24
+              احجز مساحتك الإعلانية على وكالة مصر 27
             </div>
             <div className="mt-1 flex items-center gap-2 text-xs font-extrabold text-gray-900" dir="ltr">
               <a href="tel:01068280897" className="inline-flex items-center gap-1 hover:text-[#c90000]">
@@ -285,7 +290,7 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
                 </Link>
               ) : (
                 <span className="text-sm text-gray-400">
-                  أهلاً بكم في بوابة مدار 24 الإخبارية
+                  أهلاً بكم في وكالة مصر 27 الإخبارية
                 </span>
               )}
             </div>

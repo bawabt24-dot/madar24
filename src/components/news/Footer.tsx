@@ -15,10 +15,10 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-4 py-5 md:flex-row">
           <div className="flex items-center gap-3">
             <span className="rounded bg-[#c90000] px-3 py-1 text-sm font-black text-white">
-              MADAR24
+              MISR27
             </span>
             <p className="text-sm font-bold text-gray-800">
-              تابع تغطية مدار 24 الإخبارية لحظة بلحظة من أي مكان
+              تابع تغطية وكالة مصر 27 الإخبارية لحظة بلحظة من أي مكان
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs font-extrabold text-gray-800">
@@ -46,17 +46,17 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
         <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-4 py-8 md:grid-cols-4">
           <div>
             <div className="text-2xl font-black text-white">
-              مدار <span className="text-[#c90000]">24</span>
+              وكالة <span className="text-[#c90000]">مصر 27</span>
             </div>
             <p className="mt-2 text-xs leading-6 text-gray-400">
-              بوابة إخبارية عربية شاملة تقدم الخبر الموثوق والتحليل العميق في
-              السياسة والاقتصاد والرياضة والتكنولوجيا على مدار 24 ساعة.
+              وكالة مصر 27 بوابة إخبارية عربية شاملة تقدم الخبر الموثوق والتحليل العميق في
+              السياسة والاقتصاد والرياضة والتكنولوجيا على مدار الساعة.
             </p>
           </div>
 
           <div className="md:col-span-3">
             <h3 className="mb-3 border-b border-gray-600 pb-2 text-sm font-bold text-white">
-              أقسام مدار 24
+              أقسام وكالة مصر 27
             </h3>
             <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-3 md:grid-cols-4">
               <Link href="/category/breaking" className="hover:text-red-400">
@@ -79,7 +79,7 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
       {/* Bottom Legal Bar */}
       <div className="bg-[#222222] text-gray-400">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-2 px-4 py-3 text-xs sm:flex-row">
-          <p>© {new Date().getFullYear()} جميع الحقوق محفوظة لبوابة مدار 24 الإخبارية.</p>
+          <p>© {new Date().getFullYear()} جميع الحقوق محفوظة لوكالة مصر 27 الإخبارية.</p>
           <div className="flex items-center gap-4">
             <Link href="/" className="hover:text-white">
               الرئيسية

@@ -86,7 +86,7 @@ export default async function SearchPage({
                 <span>
                   {query
                     ? `نتائج البحث عن: "${query}"`
-                    : "البحث في أرشيف مدار 24"}
+                    : "البحث في أرشيف وكالة مصر 27"}
                 </span>
               </div>
               {query && (

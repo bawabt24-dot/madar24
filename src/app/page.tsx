@@ -101,7 +101,7 @@ export default async function HomePage() {
               للإعلان
             </span>
             <span className="text-sm font-extrabold">
-              أعلن معنا في بوابة مدار 24 الإخبارية — مساحات إعلانية مميزة 970×90
+              أعلن معنا في وكالة مصر 27 الإخبارية — مساحات إعلانية مميزة 970×90
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-sm font-black" dir="ltr">

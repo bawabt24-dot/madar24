@@ -61,20 +61,35 @@ async function main() {
   const editorPass = await bcrypt.hash("Editor@123", 10);
   const writerPass = await bcrypt.hash("Writer@123", 10);
 
+  const chairman = await prisma.user.upsert({
+    where: { email: "chairman@misr27.com" },
+    update: { name: "محمد حمزة", title: "رئيس مجلس الإدارة" },
+    create: {
+      name: "محمد حمزة",
+      email: "chairman@misr27.com",
+      passwordHash: adminPass,
+      role: "ADMIN",
+      title: "رئيس مجلس الإدارة",
+      avatar: "/images/seed/admin.svg",
+      bio: "رئيس مجلس إدارة وكالة مصر 27 الإخبارية.",
+      canPublishDirectly: true,
+    },
+  });
+
   const admin = await prisma.user.upsert({
     where: { email: "admin@madar24.com" },
     update: {
       name: "عمرو الشناوي",
-      title: "رئيس التحرير والمدير العام",
+      title: "رئيس التحرير",
     },
     create: {
       name: "عمرو الشناوي",
       email: "admin@madar24.com",
       passwordHash: adminPass,
       role: "ADMIN",
-      title: "رئيس التحرير والمدير العام",
+      title: "رئيس التحرير",
       avatar: "/images/seed/admin.svg",
-      bio: "رئيس تحرير بوابة مدار 24 الإخبارية، خبرة 18 عاماً في الصحافة الرقمية.",
+      bio: "رئيس تحرير وكالة مصر 27 الإخبارية، خبرة 18 عاماً في الصحافة الرقمية.",
       canPublishDirectly: true,
     },
   });
@@ -92,7 +107,7 @@ async function main() {
       role: "EDITOR",
       title: "مدير التحرير",
       avatar: "/images/seed/editor.svg",
-      bio: "مدير التحرير المسؤول عن مراجعة الأخبار العاجلة والملفات السياسية.",
+      bio: "رئيسة التحرير التنفيذي في وكالة مصر 27.",
       canPublishDirectly: true,
     },
   });
@@ -122,7 +137,7 @@ async function main() {
       role: "WRITER",
       title: "محررة السياسة والشؤون العربية",
       avatar: "/images/seed/sara.svg",
-      bio: "مراسلة الشؤون الدبلوماسية والعلاقات الدولية في مدار 24.",
+      bio: "مراسلة الشؤون الدبلوماسية والعلاقات الدولية في وكالة مصر 27.",
       canPublishDirectly: true,
     },
   });
@@ -208,7 +223,7 @@ async function main() {
   const sampleBody = (lead: string) => `
 <p>${lead}</p>
 <h2>تفاصيل القرارات والتطورات الجديدة</h2>
-<p>أكدت المصادر الرسمية في تصريحات خاصة لبوابة <strong>مدار 24</strong> أن الخطوات التنفيذية بدأت بالفعل صباح اليوم بالتنسيق الكامل بين الجهات المعنية، وذلك لضمان سرعة الإنجاز وتحقيق أعلى معدلات الكفاءة والشفافية.</p>
+<p>أكدت المصادر الرسمية في تصريحات خاصة لـ <strong>وكالة مصر 27</strong> أن الخطوات التنفيذية بدأت بالفعل صباح اليوم بالتنسيق الكامل بين الجهات المعنية، وذلك لضمان سرعة الإنجاز وتحقيق أعلى معدلات الكفاءة والشفافية.</p>
 <ul>
   <li>تطبيق آليات متابعة رقمية فورية لقياس الأداء على مدار الساعة.</li>
   <li>تخصيص حزم دعم فنية وتسهيلات جديدة للمستفيدين خلال المرحلة المقبلة.</li>
@@ -519,13 +534,13 @@ async function main() {
         excerpt: item.excerpt,
         content: sampleBody(item.excerpt),
         coverImage,
-        imageCaption: "صورة أرشيفية - مدار 24",
+        imageCaption: "صورة أرشيفية - وكالة مصر 27",
         status: "PUBLISHED",
         isBreaking: Boolean(item.isBreaking),
         isFeatured: Boolean(item.isFeatured),
         isOpinion: Boolean(item.isOpinion),
         views: item.views || 1200 + i * 150,
-        tags: `مدار 24,أخبار 2027,${item.category}`,
+        tags: `وكالة مصر 27,أخبار 2027,${item.category}`,
         categoryId: categories[item.category],
         authorId: item.authorId,
         publishedAt,

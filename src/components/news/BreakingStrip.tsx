@@ -19,7 +19,7 @@ export default function BreakingStrip({ items }: { items: BreakingCard[] }) {
       <div className="mb-3 flex items-center justify-between bg-[#2f2f2f] px-3 py-2 text-white">
         <div className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[#c90000]" />
-          <h2 className="text-sm font-extrabold">عاجل مدار 24</h2>
+          <h2 className="text-sm font-extrabold">عاجل مصر 27</h2>
         </div>
         <div className="flex items-center gap-1">
           {list.map((item, idx) => (

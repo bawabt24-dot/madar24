@@ -41,10 +41,10 @@ export default function AdminLoginPage() {
       <div className="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl">
         <div className="bg-[#2f2f2f] px-6 py-5 text-center text-white">
           <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-lg bg-[#c90000] text-xl font-black">
-            24
+            27
           </div>
           <h1 className="text-xl font-black">
-            غرفة تحرير مدار <span className="text-[#c90000]">24</span>
+            غرفة تحرير وكالة <span className="text-[#c90000]">مصر 27</span>
           </h1>
           <p className="mt-1 text-xs text-gray-300">
             تسجيل دخول المديرين والصحفيين والمحررين
@@ -69,7 +69,7 @@ export default function AdminLoginPage() {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@madar24.com"
+                placeholder="name@misr27.com"
                 className="w-full rounded-lg border border-gray-300 py-2 pl-3 pr-9 text-sm focus:border-[#c90000] focus:outline-none"
               />
             </div>

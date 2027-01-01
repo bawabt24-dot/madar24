@@ -61,7 +61,7 @@ async function rewriteWithGeminiIfConfigured(
   if (!apiKey) return null;
 
   try {
-    const prompt = `أنت محرر صحفي محترف في بوابة "مدار 24" الإخبارية.
+    const prompt = `أنت محرر صحفي محترف في بوابة "وكالة مصر 27" الإخبارية.
 أعد صياغة الخبر التالي بأسلوب صحفي عربي رصين ومشوق ومناسب للنشر (بدون نسخ حرفي، مع الحفاظ على دقة المعلومات ونسبتها للمصدر: ${item.sourceName}).
 العنوان الأصلي: ${item.title}
 الملخص: ${item.description}
@@ -255,7 +255,7 @@ async function handleIngest(req: Request) {
           aiRewritten?.content ||
           `<p>${item.description || item.title}</p>
 <h2>تفاصيل المتابعة الإخبارية</h2>
-<p>أفادت <strong>${feed.name}</strong> في أحدث تقاريرها الإخبارية بتطورات هذا الملف، حيث تتابع بوابة <strong>مدار 24</strong> التفاصيل الكاملة أولاً بأول.</p>
+<p>أفادت <strong>${feed.name}</strong> في أحدث تقاريرها الإخبارية بتطورات هذا الملف، حيث تتابع بوابة <strong>وكالة مصر 27</strong> التفاصيل الكاملة أولاً بأول.</p>
 <p>المصدر المرجعي: <a href="${item.link}" target="_blank" rel="noreferrer">${feed.name}</a></p>`;
 
         const status = autoPublish ? "PUBLISHED" : "PENDING";
@@ -281,7 +281,7 @@ async function handleIngest(req: Request) {
             isBreaking: autoPublish && createdCount < 2,
             isFeatured: false,
             isOpinion: false,
-            tags: `مدار 24,${feed.name},أخبار اليوم`,
+            tags: `وكالة مصر 27,${feed.name},أخبار اليوم`,
             categoryId: catMap.get(detected.slug) || fallbackCatId,
             authorId: assignedAuthorId,
             publishedAt: autoPublish ? new Date() : null,

@@ -5,7 +5,7 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://madar24.com"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://misr27.vercel.app"
   ).replace(/\/$/, "");
 
   const [categories, articles] = await Promise.all([

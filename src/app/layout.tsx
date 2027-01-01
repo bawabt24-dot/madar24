@@ -10,13 +10,13 @@ const cairo = Cairo({
 
 export const metadata: Metadata = {
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "https://madar24.com"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://misr27.vercel.app"
   ),
-  title: "مدار 24 | بوابة إخبارية شاملة على مدار الساعة",
+  title: "وكالة مصر 27 | بوابة إخبارية شاملة على مدار الساعة",
   description:
-    "مدار 24 - تغطية إخبارية عاجلة وشاملة لأخبار مصر والعالم العربي والاقتصاد والرياضة والتكنولوجيا والفن على مدار 24 ساعة.",
+    "وكالة مصر 27 - تغطية إخبارية عاجلة وشاملة لأخبار مصر والعالم العربي والاقتصاد والرياضة والتكنولوجيا والفن على مدار الساعة.",
   openGraph: {
-    siteName: "مدار 24",
+    siteName: "وكالة مصر 27",
     locale: "ar_EG",
     type: "website",
   },
