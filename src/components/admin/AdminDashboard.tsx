@@ -22,6 +22,7 @@ import {
   UserPlus,
   Shield,
   KeyRound,
+  Bot,
 } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
 
@@ -142,6 +143,7 @@ export default function AdminDashboard({
   const [newWriterTitle, setNewWriterTitle] = useState("محرر صحفي");
   const [newWriterRole, setNewWriterRole] = useState("WRITER");
   const [newWriterDirectPublish, setNewWriterDirectPublish] = useState(true);
+  const [ingesting, setIngesting] = useState(false);
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -366,6 +368,29 @@ export default function AdminDashboard({
     }
   };
 
+  const handleRunIngest = async (autoPublish: boolean) => {
+    if (ingesting) return;
+    setIngesting(true);
+    try {
+      const res = await fetch("/api/cron/ingest-news", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ autoPublish }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "تعذر سحب الأخبار");
+        return;
+      }
+      showToast(
+        `تم سحب ${data.createdCount} خبر جديد (وتجاهل ${data.skippedCount} مكرر)`
+      );
+      fetchArticles();
+    } finally {
+      setIngesting(false);
+    }
+  };
+
   const handleChangePassword = async (targetUserId: string, targetName: string) => {
     const newPass = prompt(`أدخل كلمة المرور الجديدة لـ (${targetName}) — 6 أحرف على الأقل:`);
     if (!newPass) return;
@@ -573,17 +598,34 @@ export default function AdminDashboard({
                 ))}
               </div>
 
-              <button
-                type="button"
-                onClick={() => {
-                  resetForm();
-                  setActiveTab("compose");
-                }}
-                className="inline-flex items-center gap-1.5 rounded bg-[#c90000] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#a30000]"
-              >
-                <Plus className="h-4 w-4" />
-                <span>إضافة خبر</span>
-              </button>
+              <div className="flex flex-wrap gap-2">
+                {isEditorial && (
+                  <button
+                    type="button"
+                    disabled={ingesting}
+                    onClick={() => handleRunIngest(false)}
+                    className="inline-flex items-center gap-1.5 rounded bg-[#2f2f2f] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#444] disabled:opacity-50"
+                  >
+                    <Bot className="h-4 w-4 text-red-400" />
+                    <span>
+                      {ingesting
+                        ? "جاري سحب أخبار رويترز و(أ ش أ)..."
+                        : "سحب أخبار رويترز و(أ ش أ) للمراجعة"}
+                    </span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetForm();
+                    setActiveTab("compose");
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded bg-[#c90000] px-3.5 py-2 text-xs font-extrabold text-white hover:bg-[#a30000]"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>إضافة خبر</span>
+                </button>
+              </div>
             </div>
 
             {loadingArticles ? (

@@ -28,7 +28,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const article = await prisma.article.findUnique({
     where: { slug: decodeURIComponent(slug) },
-    select: { title: true, excerpt: true, coverImage: true, status: true },
+    select: { title: true, slug: true, excerpt: true, coverImage: true, status: true },
   });
   if (!article || article.status !== "PUBLISHED") {
     return { title: "خبر غير موجود | مدار 24" };
