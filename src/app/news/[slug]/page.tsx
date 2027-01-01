@@ -33,12 +33,20 @@ export async function generateMetadata({
   if (!article || article.status !== "PUBLISHED") {
     return { title: "خبر غير موجود | مدار 24" };
   }
+  const siteUrl = (
+    process.env.NEXT_PUBLIC_SITE_URL || "https://madar24.vercel.app"
+  ).replace(/\/$/, "");
+  const canonicalUrl = `${siteUrl}/news/${article.slug}`;
   return {
     title: `${article.title} | مدار 24`,
     description: article.excerpt || article.title,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title: article.title,
       description: article.excerpt || article.title,
+      url: canonicalUrl,
       images: [article.coverImage],
       type: "article",
     },
@@ -133,8 +141,37 @@ export default async function ArticlePage({
   const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://madar24.com").replace(/\/$/, "");
   const fullArticleUrl = `${siteUrl}/news/${article.slug}`;
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    headline: article.title,
+    description: article.excerpt || article.title,
+    image: [article.coverImage.startsWith("http") ? article.coverImage : `${siteUrl}${article.coverImage}`],
+    datePublished: (article.publishedAt || article.createdAt).toISOString(),
+    dateModified: article.updatedAt.toISOString(),
+    author: [
+      {
+        "@type": "Person",
+        name: article.author.name,
+      },
+    ],
+    publisher: {
+      "@type": "Organization",
+      name: "مدار 24",
+      url: siteUrl,
+    },
+    mainEntityOfPage: {
+      "@type": "WebPage",
+      "@id": fullArticleUrl,
+    },
+  };
+
   return (
     <div className="flex min-h-screen flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <Header
         categories={categories.filter((c) => c.showInNav)}
         breakingNews={breakingNews}

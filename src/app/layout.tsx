@@ -20,6 +20,9 @@ export const metadata: Metadata = {
     locale: "ar_EG",
     type: "website",
   },
+  verification: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION
+    ? { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION }
+    : undefined,
 };
 
 export default function RootLayout({
