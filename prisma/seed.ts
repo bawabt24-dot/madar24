@@ -83,7 +83,7 @@ async function main() {
     where: { email: "editor@madar24.com" },
     update: {
       name: "حسام صلاح",
-      title: "مدير التحرير",
+      title: "مستشار التحرير",
     },
     create: {
       name: "حسام صلاح",
@@ -144,20 +144,20 @@ async function main() {
 
   // Overnight editorial team writers
   const overnightWriters = [
-    { name: "إسلام عصام", email: "islam@madar24.com", title: "محرر أخبار دولية", avatar: "/images/seed/ahmed.svg" },
-    { name: "صبري علاء", email: "sabry@madar24.com", title: "محرر شؤون عربية", avatar: "/images/seed/khaled.svg" },
-    { name: "ضحى عمرو", email: "doha@madar24.com", title: "محررة اقتصاد وأسواق", avatar: "/images/seed/sara.svg" },
-    { name: "مؤمن أيوب", email: "moamen@madar24.com", title: "محرر أخبار عاجلة", avatar: "/images/seed/editor.svg" },
+    { name: "إسلام عصام", email: "islam@madar24.com", role: "EDITOR", title: "مدير التحرير", avatar: "/images/seed/ahmed.svg" },
+    { name: "صبري علاء", email: "sabry@madar24.com", role: "WRITER", title: "محرر شؤون عربية", avatar: "/images/seed/khaled.svg" },
+    { name: "ضحى عمرو", email: "doha@madar24.com", role: "WRITER", title: "محررة اقتصاد وأسواق", avatar: "/images/seed/sara.svg" },
+    { name: "مؤمن أيوب", email: "moamen@madar24.com", role: "WRITER", title: "محرر أخبار عاجلة", avatar: "/images/seed/editor.svg" },
   ];
   for (const w of overnightWriters) {
     await prisma.user.upsert({
       where: { email: w.email },
-      update: { name: w.name, title: w.title, canPublishDirectly: true },
+      update: { name: w.name, role: w.role, title: w.title, canPublishDirectly: true },
       create: {
         name: w.name,
         email: w.email,
         passwordHash: writerPass,
-        role: "WRITER",
+        role: w.role,
         title: w.title,
         avatar: w.avatar,
         canPublishDirectly: true,
