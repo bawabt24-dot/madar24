@@ -431,9 +431,11 @@ export default function AdminDashboard({
       <header className="bg-[#222222] text-white shadow">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded bg-[#c90000] text-sm font-black">
-              27
-            </div>
+            <img
+              src="/images/logo.jpg"
+              alt="وكالة مصر 27"
+              className="h-10 w-10 rounded bg-white object-contain p-0.5"
+            />
             <div>
               <div className="text-sm font-black">
                 غرفة تحرير وكالة <span className="text-[#c90000]">مصر 27</span>

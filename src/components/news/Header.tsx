@@ -224,9 +224,11 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
       <div className="border-b border-gray-200 bg-white">
         <div className="mx-auto flex max-w-[1280px] flex-col items-center justify-between gap-4 px-4 py-4 md:flex-row">
           <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-[#c90000] text-white shadow-sm">
-              <span className="text-xl font-black tracking-tight">27</span>
-            </div>
+            <img
+              src="/images/logo.jpg"
+              alt="وكالة مصر 27 الإخبارية"
+              className="h-16 w-16 rounded-lg border border-gray-200 bg-white object-contain p-0.5 shadow-sm sm:h-20 sm:w-20"
+            />
             <div>
               <div className="text-2xl font-black leading-none text-gray-900 sm:text-3xl">
                 وكالة <span className="text-[#c90000]">مصر 27</span>

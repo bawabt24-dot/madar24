@@ -45,8 +45,15 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
       <div className="bg-[#363636] text-gray-200">
         <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-4 py-8 md:grid-cols-4">
           <div>
-            <div className="text-2xl font-black text-white">
-              وكالة <span className="text-[#c90000]">مصر 27</span>
+            <div className="flex items-center gap-3">
+              <img
+                src="/images/logo.jpg"
+                alt="وكالة مصر 27"
+                className="h-12 w-12 rounded-lg bg-white object-contain p-0.5"
+              />
+              <div className="text-2xl font-black text-white">
+                وكالة <span className="text-[#c90000]">مصر 27</span>
+              </div>
             </div>
             <p className="mt-2 text-xs leading-6 text-gray-400">
               وكالة مصر 27 بوابة إخبارية عربية شاملة تقدم الخبر الموثوق والتحليل العميق في

@@ -19,6 +19,11 @@ export const metadata: Metadata = {
     siteName: "وكالة مصر 27",
     locale: "ar_EG",
     type: "website",
+    images: ["/images/logo.jpg"],
+  },
+  icons: {
+    icon: "/images/logo.jpg",
+    apple: "/images/logo.jpg",
   },
   verification: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION
     ? { google: process.env.NEXT_PUBLIC_GOOGLE_VERIFICATION }

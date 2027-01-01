@@ -40,9 +40,11 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#1f2937] px-4 py-10">
       <div className="w-full max-w-md overflow-hidden rounded-xl bg-white shadow-2xl">
         <div className="bg-[#2f2f2f] px-6 py-5 text-center text-white">
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-lg bg-[#c90000] text-xl font-black">
-            27
-          </div>
+          <img
+            src="/images/logo.jpg"
+            alt="وكالة مصر 27"
+            className="mx-auto mb-2 h-16 w-16 rounded-lg bg-white object-contain p-0.5 shadow"
+          />
           <h1 className="text-xl font-black">
             غرفة تحرير وكالة <span className="text-[#c90000]">مصر 27</span>
           </h1>
