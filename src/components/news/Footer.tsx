@@ -47,9 +47,9 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
           <div>
             <div className="flex items-center gap-3">
               <img
-                src="/images/logo.jpg"
+                src="/images/logo.png"
                 alt="وكالة مصر 27"
-                className="h-12 w-12 rounded-lg bg-white object-contain p-0.5"
+                className="h-20 w-auto object-contain drop-shadow"
               />
               <div className="text-2xl font-black text-white">
                 وكالة <span className="text-[#c90000]">مصر 27</span>

@@ -432,9 +432,9 @@ export default function AdminDashboard({
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
             <img
-              src="/images/logo.jpg"
+              src="/images/logo.png"
               alt="وكالة مصر 27"
-              className="h-10 w-10 rounded bg-white object-contain p-0.5"
+              className="h-12 w-auto object-contain"
             />
             <div>
               <div className="text-sm font-black">
