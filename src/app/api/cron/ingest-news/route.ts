@@ -321,20 +321,37 @@ async function handleIngest(req: Request) {
       orderBy: { createdAt: "desc" },
     });
 
+    const cleanBrand = (s: string | null | undefined) =>
+      (s || "")
+        .replace(/بوابة مدار 24 الإخبارية/g, "وكالة مصر 27 الإخبارية")
+        .replace(/بوابة مدار 24/g, "وكالة مصر 27")
+        .replace(/مدار 24/g, "وكالة مصر 27")
+        .replace(/MADAR24/gi, "MISR27");
+
     for (let i = 0; i < allExisting.length; i++) {
       const art = allExisting[i];
-      if (art.content.length < 1100 || art.coverImage.startsWith("/images/")) {
+      const hasOldBrand =
+        /مدار 24|MADAR24/i.test(
+          `${art.title} ${art.subtitle || ""} ${art.excerpt || ""} ${art.content} ${art.tags} ${art.imageCaption || ""}`
+        );
+
+      if (
+        art.content.length < 1100 ||
+        art.coverImage.startsWith("/images/") ||
+        hasOldBrand
+      ) {
         const fakeItem: RssItem = {
-          title: art.title,
+          title: cleanBrand(art.title),
           link: "https://misr27.vercel.app",
           pubDate: art.createdAt.toUTCString(),
-          description: art.excerpt || art.title,
-          sourceName: art.subtitle?.replace("متابعة | ", "") || "وكالة مصر 27",
+          description: cleanBrand(art.excerpt || art.title),
+          sourceName:
+            cleanBrand(art.subtitle?.replace("متابعة | ", "")) || "وكالة مصر 27",
         };
         const richContent =
           art.content.length < 1100
             ? buildDetailedArticleBody(fakeItem, [])
-            : art.content;
+            : cleanBrand(art.content);
         const detected = detectCategoryAndImage(
           art.title,
           art.category.slug,
@@ -348,7 +365,12 @@ async function handleIngest(req: Request) {
         await prisma.article.update({
           where: { id: art.id },
           data: {
+            title: cleanBrand(art.title),
+            subtitle: art.subtitle ? cleanBrand(art.subtitle) : null,
+            excerpt: art.excerpt ? cleanBrand(art.excerpt) : null,
             content: richContent,
+            tags: cleanBrand(art.tags),
+            imageCaption: art.imageCaption ? cleanBrand(art.imageCaption) : null,
             coverImage: nextCover,
           },
         });
