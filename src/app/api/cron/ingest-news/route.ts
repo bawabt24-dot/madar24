@@ -5,7 +5,7 @@ import { createArabicSlug, formatArabicDate } from "@/lib/utils";
 import {
   TRUSTED_FEEDS,
   parseRssXml,
-  fetchFullArticleParagraphs,
+  fetchFullArticleDetails,
   buildDetailedArticleBody,
   requiresManualApproval,
   detectCategoryAndImage,
@@ -233,8 +233,9 @@ async function handleIngest(req: Request) {
           continue;
         }
 
-        // Fetch full article text paragraphs from source URL when accessible
-        const fullParagraphs = await fetchFullArticleParagraphs(item.link);
+        // Fetch full article text & og:image from source URL when accessible
+        const details = await fetchFullArticleDetails(item.link);
+        const fullParagraphs = details.paragraphs;
         const aiRewritten = await rewriteWithGemini(item, fullParagraphs);
 
         const finalTitle = aiRewritten?.title || item.title;
@@ -265,8 +266,11 @@ async function handleIngest(req: Request) {
         const detected = detectCategoryAndImage(
           finalTitle,
           feed.categorySlug,
-          feed.coverImage
+          feed.coverImage,
+          createdCount
         );
+        const finalCoverImage =
+          details.ogImage || item.rssImageUrl || detected.image;
 
         await prisma.article.create({
           data: {
@@ -275,7 +279,7 @@ async function handleIngest(req: Request) {
             slug: createArabicSlug(finalTitle),
             excerpt: finalExcerpt.slice(0, 260),
             content: finalContent,
-            coverImage: detected.image,
+            coverImage: finalCoverImage,
             imageCaption: `صورة أرشيفية - ${feed.name}`,
             status,
             isBreaking: status === "PUBLISHED" && createdCount < 2,

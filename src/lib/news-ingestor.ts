@@ -4,6 +4,7 @@ export interface RssItem {
   pubDate: string;
   description: string;
   sourceName: string;
+  rssImageUrl?: string;
 }
 
 export interface FeedConfig {
@@ -100,6 +101,10 @@ export function parseRssXml(
     const linkMatch = rawItem.match(/<link>([\s\S]*?)<\/link>/i);
     const dateMatch = rawItem.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
     const descMatch = rawItem.match(/<description>([\s\S]*?)<\/description>/i);
+    const mediaThumb =
+      rawItem.match(/<media:thumbnail[^>]+url=["']([^"']+)["']/i) ||
+      rawItem.match(/<media:content[^>]+url=["']([^"']+)["']/i) ||
+      rawItem.match(/<enclosure[^>]+url=["']([^"']+)["']/i);
 
     const title = titleMatch ? decodeHtmlEntities(titleMatch[1]) : "";
     const link = linkMatch
@@ -107,6 +112,7 @@ export function parseRssXml(
       : "";
     const pubDate = dateMatch ? dateMatch[1].trim() : "";
     const description = descMatch ? decodeHtmlEntities(descMatch[1]) : "";
+    const rssImageUrl = mediaThumb ? mediaThumb[1].trim() : undefined;
 
     if (title && title.length > 12) {
       const cleanTitle = title.replace(/\s+-\s+[^-]+$/, "").trim();
@@ -116,15 +122,19 @@ export function parseRssXml(
         pubDate,
         description,
         sourceName,
+        rssImageUrl,
       });
     }
   }
   return items;
 }
 
-export async function fetchFullArticleParagraphs(url: string): Promise<string[]> {
+export async function fetchFullArticleDetails(url: string): Promise<{
+  paragraphs: string[];
+  ogImage?: string;
+}> {
   if (!url || url.includes("news.google.com/rss/articles")) {
-    return [];
+    return { paragraphs: [] };
   }
   try {
     const res = await fetch(url, {
@@ -136,8 +146,15 @@ export async function fetchFullArticleParagraphs(url: string): Promise<string[]>
       redirect: "follow",
       signal: AbortSignal.timeout(6000),
     });
-    if (!res.ok) return [];
+    if (!res.ok) return { paragraphs: [] };
     const html = await res.text();
+
+    const ogMatch =
+      html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i) ||
+      html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i) ||
+      html.match(/<meta[^>]+name=["']twitter:image["'][^>]+content=["']([^"']+)["']/i);
+    const ogImage =
+      ogMatch && ogMatch[1].startsWith("http") ? ogMatch[1].trim() : undefined;
 
     // Focus on <article> or <main> if available
     const articleMatch =
@@ -166,9 +183,9 @@ export async function fetchFullArticleParagraphs(url: string): Promise<string[]>
       if (paragraphs.length >= 16) break;
     }
 
-    return paragraphs;
+    return { paragraphs, ogImage };
   } catch {
-    return [];
+    return { paragraphs: [] };
   }
 }
 
@@ -229,25 +246,64 @@ export function requiresManualApproval(title: string, content: string): boolean 
   );
 }
 
+const REAL_PHOTO_POOLS: Record<string, string[]> = {
+  weather: [
+    "https://images.unsplash.com/photo-1534088568595-a066f410bcda?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1504608524841-42fe6f032b4b?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1485236715568-ddc5ee6ca227?auto=format&fit=crop&w=900&q=80",
+  ],
+  gold: [
+    "https://images.unsplash.com/photo-1610375461246-83df859d849d?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1589758438368-0ad531db3366?auto=format&fit=crop&w=900&q=80",
+  ],
+  economy: [
+    "https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1579621970563-ebec7560ff3e?auto=format&fit=crop&w=900&q=80",
+  ],
+  sports: [
+    "https://images.unsplash.com/photo-1508098682722-e99c43a406b2?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=900&q=80",
+  ],
+  tech: [
+    "https://images.unsplash.com/photo-1518770660439-4636190af475?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=900&q=80",
+  ],
+  politics: [
+    "https://images.unsplash.com/photo-1529107386315-e1a2ed48a620?auto=format&fit=crop&w=900&q=80",
+    "https://images.unsplash.com/photo-1541872703-74c5e44368f9?auto=format&fit=crop&w=900&q=80",
+  ],
+};
+
+function pickPoolImage(poolKey: string, seedIndex: number): string {
+  const pool = REAL_PHOTO_POOLS[poolKey] || REAL_PHOTO_POOLS.politics;
+  return pool[seedIndex % pool.length];
+}
+
 export function detectCategoryAndImage(
   title: string,
   defaultSlug: string,
-  defaultImage: string
+  defaultImage: string,
+  seedIndex = 0
 ) {
   if (/ذهب|عيار|سبائك|جنيه ذهب/.test(title)) {
-    return { slug: "economy", image: "/images/news/gold-market.jpg" };
+    return { slug: "economy", image: pickPoolImage("gold", seedIndex) };
   }
   if (/نفط|دولار|بنك|بورصة|أسعار|اقتصاد|فائدة|عملات|تمويل/.test(title)) {
-    return { slug: "economy", image: "/images/news/economy-bank.jpg" };
+    return { slug: "economy", image: pickPoolImage("economy", seedIndex) };
   }
-  if (/طقس|أرصاد|أمطار|درجات الحرارة|شبورة|قطار|طريق|مرور|محافظة/.test(title)) {
-    return { slug: "governorates", image: "/images/news/transport-train.jpg" };
+  if (/طقس|أرصاد|أمطار|درجات الحرارة|شبورة/.test(title)) {
+    return { slug: "governorates", image: pickPoolImage("weather", seedIndex) };
+  }
+  if (/قطار|طريق|مرور|محافظة/.test(title)) {
+    return { slug: "governorates", image: defaultImage };
   }
   if (/كرة|مباراة|دوري|منتخب|أهلي|زمالك|رياضة/.test(title)) {
-    return { slug: "sports", image: "/images/news/sports-stadium.jpg" };
+    return { slug: "sports", image: pickPoolImage("sports", seedIndex) };
   }
   if (/ذكاء اصطناعي|تكنولوجيا|هاتف|إنترنت|صحة|مستشفى/.test(title)) {
-    return { slug: "tech", image: "/images/news/tech-medical.jpg" };
+    return { slug: "tech", image: pickPoolImage("tech", seedIndex) };
   }
-  return { slug: defaultSlug, image: defaultImage };
+  return { slug: defaultSlug, image: pickPoolImage("politics", seedIndex) };
 }
