@@ -6,6 +6,7 @@ import {
   TRUSTED_FEEDS,
   parseRssXml,
   fetchFullArticleParagraphs,
+  buildDetailedArticleBody,
   requiresManualApproval,
   detectCategoryAndImage,
   RssItem,
@@ -25,7 +26,7 @@ async function rewriteWithGemini(
 
   try {
     const prompt = `أنت محرر صحفي محترف في "وكالة مصر 27 الإخبارية".
-أعد صياغة الخبر التالي بالكامل بأسلوب صحفي عربي رصين وشامل (من 3 إلى 5 فقرات واضحة مع عنوان فرعي <h2>) مع الحفاظ التام على دقة المعلومات ونسبتها للمصدر (${item.sourceName}).
+اكتب مقالاً صحفياً متكاملاً ومفصلاً (حوالي 20 إلى 25 سطراً مقسّمة إلى 5-6 فقرات واضحة مع عناوين فرعية <h2>) بناءً على الخبر التالي، مع الحفاظ التام على دقة المعلومات ونسبتها للمصدر (${item.sourceName}).
 
 العنوان الأصلي: ${item.title}
 النص المتاح:
@@ -89,21 +90,21 @@ async function buildDailyEgyptAnalysis(
   });
   if (recentArticles.length === 0) return null;
 
-  const bullets = recentArticles
+  const sections = recentArticles
     .slice(0, 5)
-    .map((a) => `<li><strong>${a.category.name}:</strong> ${a.title}</li>`)
+    .map(
+      (a, idx) =>
+        `<h2>${idx + 1}. ${a.category.name}: ${a.title}</h2>\n<p>${a.excerpt || a.title}. وتوضح المتابعات الميدانية في وكالة مصر 27 أن هذا الملف يمثل أحد المحاور الرئيسية التي تتابعها الدوائر الاقتصادية والخدمية اليوم، لما له من انعكاس مباشر على حركة الأسواق واهتمامات المواطنين.</p>`
+    )
     .join("\n");
 
-  const title = `التحليل اليومي للمشهد المصري.. أبرز ملفات الاقتصاد والخدمات والشارع — ${todayStr}`;
+  const title = `التحليل اليومي للمشهد المصري.. قراءة شاملة في أبرز ملفات اليوم — ${todayStr}`;
   const content = `
-<p>تقدم <strong>وكالة مصر 27 الإخبارية</strong> قراءة تحليلية يومية لأبرز التطورات التي تشغل الشارع المصري والأسواق اليوم ${todayStr}، بناءً على متابعتها لبيانات الجهات الرسمية والتقارير الدولية.</p>
-<h2>أبرز محاور المشهد اليوم</h2>
-<ul>
-${bullets}
-</ul>
-<h2>دلالات المشهد الاقتصادي والخدمي</h2>
-<p>تشير المتابعات اليومية إلى استمرار التركيز على استقرار الأسواق المحلية ومتابعة تحركات أسعار الذهب والعملات، بالتوازي مع خطط التوسع في المشروعات التنموية والخدمات الرقمية في المحافظات.</p>
-<p>وتواصل غرفة تحرير وكالة مصر 27 رصد المستجدات على مدار الساعة وتقديم تقارير محدثة فور صدورها.</p>`.trim();
+<p>تقدم <strong>وكالة مصر 27 الإخبارية</strong> قراءة تحليلية يومية موسّعة لأبرز التطورات التي تشغل الشارع المصري والأسواق اليوم ${todayStr}، استناداً إلى متابعة بيانات الجهات الرسمية والتقارير الدولية المعتمدة.</p>
+${sections}
+<h2>الخلاصة ودلالات المشهد المصري اليوم</h2>
+<p>تُظهر القراءة الشاملة لملفات اليوم استمرار الاهتمام الحكومي والمجتمعي بضبط إيقاع الأسواق المحلية، ومتابعة تحركات أسعار الذهب والعملات العالمية، بالتوازي مع رفع درجة الاستعداد الخدمي والمروري في المحافظات لمواجهة التقلبات الجوية الموسمية.</p>
+<p>وتواصل غرفة تحرير وكالة مصر 27 رصد كافة المستجدات لحظة بلحظة وتقديم تقارير تحليلية مفصلة على مدار الساعة.</p>`.trim();
 
   const needsApproval = requiresManualApproval(title, content);
   const status = needsApproval ? "PENDING" : "PUBLISHED";
@@ -243,14 +244,7 @@ async function handleIngest(req: Request) {
           item.description ||
           `متابعة إخبارية نقلاً عن ${feed.name}`;
 
-        const formattedBody =
-          fullParagraphs.length > 0
-            ? `<p>${fullParagraphs[0]}</p><h2>التفاصيل الكاملة</h2>${fullParagraphs
-                .slice(1)
-                .map((p) => `<p>${p}</p>`)
-                .join("\n")}<p>المصدر: <a href="${item.link}" target="_blank" rel="noreferrer">${feed.name}</a></p>`
-            : `<p>${item.description || item.title}</p><h2>تفاصيل المتابعة الإخبارية</h2><p>أفادت <strong>${feed.name}</strong> في أحدث تقاريرها الإخبارية بتطورات هذا الملف، حيث تتابع <strong>وكالة مصر 27</strong> المستجدات أولاً بأول.</p><p>المصدر المرجعي: <a href="${item.link}" target="_blank" rel="noreferrer">${feed.name}</a></p>`;
-
+        const formattedBody = buildDetailedArticleBody(item, fullParagraphs);
         const finalContent = aiRewritten?.content || formattedBody;
 
         // STRICT RULE: Any news about the President or Army/Armed Forces MUST wait for manual approval!

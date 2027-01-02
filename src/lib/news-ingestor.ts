@@ -156,20 +156,66 @@ export async function fetchFullArticleParagraphs(url: string): Promise<string[]>
     for (const p of pMatches) {
       const text = decodeHtmlEntities(p);
       if (
-        text.length >= 45 &&
+        text.length >= 40 &&
         !text.includes("ملفات تعريف الارتباط") &&
         !text.includes("جميع الحقوق محفوظة") &&
         !text.includes("Cookie")
       ) {
         paragraphs.push(text);
       }
-      if (paragraphs.length >= 8) break;
+      if (paragraphs.length >= 16) break;
     }
 
     return paragraphs;
   } catch {
     return [];
   }
+}
+
+export function buildDetailedArticleBody(
+  item: RssItem,
+  fullParagraphs: string[]
+): string {
+  if (fullParagraphs.length >= 5) {
+    const first = fullParagraphs[0];
+    const mid = Math.ceil(fullParagraphs.length / 2);
+    const part1 = fullParagraphs
+      .slice(1, mid)
+      .map((p) => `<p>${p}</p>`)
+      .join("\n");
+    const part2 = fullParagraphs
+      .slice(mid)
+      .map((p) => `<p>${p}</p>`)
+      .join("\n");
+
+    return `<p>${first}</p>
+<h2>تفاصيل الحدث والتطورات الميدانية</h2>
+${part1}
+<h2>قراءة أعمق وتداعيات المشهد</h2>
+${part2}
+<p>وتواصل غرفة تحرير <strong>وكالة مصر 27 الإخبارية</strong> متابعة التطورات المتلاحقة على مدار الساعة، مع تحديث البيانات فور صدور أي مستجدات رسمية من <a href="${item.link}" target="_blank" rel="noreferrer">${item.sourceName}</a>.</p>`;
+  }
+
+  const lead = item.description && item.description.length > 25 ? item.description : item.title;
+  const isEconomy = /ذهب|دولار|بنك|بورصة|أسعار|نفط|اقتصاد|فائدة/.test(item.title);
+  const isWeather = /طقس|أرصاد|أمطار|حرارة|شبورة/.test(item.title);
+
+  const contextSection = isEconomy
+    ? `<p>تكتسب هذه التحركات أهمية بالغة في ظل المتابعة الدقيقة من المستثمرين والمواطنين لحركة الأسواق المحلية والعالمية، حيث ترتبط التغيرات السعرية بشكل مباشر بمستويات العرض والطلب، وتوجهات السياسة النقدية، والتطورات الجيوسياسية الراهنة.</p>
+<p>ويرى خبراء الأسواق أن استقرار المؤشرات يتطلب قراءة متأنية للمعطيات اليومية وتجنب القرارات المتسرعة، مع الاعتماد على البيانات الرسمية الصادرة عن البنوك وشعب الذهب والجهات المختصة.</p>`
+    : isWeather
+    ? `<p>تأتي هذه التوقعات ضمن النشرات الدورية الصادرة لمتابعة التقلبات الجوية الموسمية، حيث تهيب الجهات المعنية بالمواطنين وقائدي المركبات توخي الحذر على الطرق السريعة والزراعية، والالتزام بالإرشادات المرورية وارتداء الملابس المناسبة خاصة خلال ساعات الليل المتأخرة والصباح الباكر.</p>
+<p>كما تتابع غرف العمليات في المحافظات حالة الطقس أولاً بأول بالتنسيق مع هيئة الأرصاد الجوية لضمان سرعة التعامل مع أي تغيرات مفاجئة.</p>`
+    : `<p>ويحظى هذا الملف بمتابعة واسعة من دوائر صنع القرار والمراقبين الإقليميين والدوليين، نظراً لتأثيراته المباشرة على توازنات المنطقة ومسارات التعاون السياسي والاقتصادي خلال المرحلة الراهنة.</p>
+<p>وتشير القراءات الأولية إلى أن الساعات المقبلة قد تشهد تحركات إضافية ومواقف رسمية جديدة توضح ملامح المرحلة القادمة بشكل أكثر تفصيلاً.</p>`;
+
+  return `<p>${lead}</p>
+<h2>أبرز تفاصيل الخبر وفق ${item.sourceName}</h2>
+<p>كشفت التقارير الإخبارية الواردة عبر <strong>${item.sourceName}</strong> عن المستجدات المتعلقة بـ «${item.title}»، وسط متابعة دقيقة من فرق التحرير في <strong>وكالة مصر 27</strong> للتحقق من كافة الأبعاد والتفاصيل المرتبطة بالحدث.</p>
+${contextSection}
+<h2>متابعة مستمرة وتوقعات المرحلة المقبلة</h2>
+<p>وفي ضوء هذه التطورات، يترقب المتابعون ما ستسفر عنه البيانات الرسمية والتقارير الميدانية اللاحقة، حيث تعمل فرق الرصد في وكالة مصر 27 على تحديث الخبر بكل ما يرد من تصريحات ومؤشرات جديدة.</p>
+<p>المصدر المرجعي: <a href="${item.link}" target="_blank" rel="noreferrer">${item.sourceName}</a></p>`;
 }
 
 /**
