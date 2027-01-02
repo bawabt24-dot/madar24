@@ -45,3 +45,31 @@
   margin-bottom: 0.5rem;
   line-height: 1.8;
 }
+
+.article-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.25rem 0;
+  font-size: 0.9rem;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+}
+
+.article-body th {
+  background-color: #2f2f2f;
+  color: #ffffff;
+  font-weight: 800;
+  padding: 0.65rem 0.75rem;
+  text-align: right;
+  border: 1px solid #3f3f46;
+}
+
+.article-body td {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #e5e7eb;
+  color: #1f2937;
+}
+
+.article-body tr:nth-child(even) td {
+  background-color: #f9fafb;
+}
