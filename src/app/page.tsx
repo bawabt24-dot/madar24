@@ -7,6 +7,7 @@ import HeroSlider from "@/components/news/HeroSlider";
 import BreakingStrip from "@/components/news/BreakingStrip";
 import CategoryMatrix from "@/components/news/CategoryMatrix";
 import SidebarWidgets from "@/components/news/SidebarWidgets";
+import AdUnit from "@/components/news/AdUnit";
 import { formatTimeAgo } from "@/lib/utils";
 import { Plus } from "lucide-react";
 
@@ -95,30 +96,36 @@ export default async function HomePage() {
 
       <main className="mx-auto w-full max-w-[1280px] flex-1 space-y-5 px-4 py-4">
         {/* Top Leaderboard Ad Slot */}
-        <div className="flex flex-col items-center justify-between gap-2 rounded border border-red-200 bg-gradient-to-r from-[#222222] via-[#2f2f2f] to-[#222222] px-6 py-4 text-white shadow-sm md:flex-row">
-          <div className="flex items-center gap-3">
-            <span className="rounded bg-[#c90000] px-3 py-1 text-xs font-black">
-              للإعلان
-            </span>
-            <span className="text-sm font-extrabold">
-              أعلن معنا في وكالة مصر 27 الإخبارية — مساحات إعلانية مميزة 970×90
-            </span>
-          </div>
-          <div className="flex flex-wrap items-center gap-3 text-sm font-black" dir="ltr">
-            <a
-              href="tel:01068280897"
-              className="rounded bg-white px-3 py-1 text-[#c90000] transition hover:bg-red-50"
-            >
-              01068280897
-            </a>
-            <a
-              href="tel:01021915555"
-              className="rounded bg-[#c90000] px-3 py-1 text-white transition hover:bg-[#a30000]"
-            >
-              01021915555
-            </a>
-          </div>
-        </div>
+        <AdUnit
+          slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_TOP}
+          format="horizontal"
+          fallback={
+            <div className="flex flex-col items-center justify-between gap-2 rounded border border-red-200 bg-gradient-to-r from-[#222222] via-[#2f2f2f] to-[#222222] px-6 py-4 text-white shadow-sm md:flex-row">
+              <div className="flex items-center gap-3">
+                <span className="rounded bg-[#c90000] px-3 py-1 text-xs font-black">
+                  للإعلان
+                </span>
+                <span className="text-sm font-extrabold">
+                  أعلن معنا في وكالة مصر 27 الإخبارية — مساحات إعلانية مميزة 970×90
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 text-sm font-black" dir="ltr">
+                <a
+                  href="tel:01068280897"
+                  className="rounded bg-white px-3 py-1 text-[#c90000] transition hover:bg-red-50"
+                >
+                  01068280897
+                </a>
+                <a
+                  href="tel:01021915555"
+                  className="rounded bg-[#c90000] px-3 py-1 text-white transition hover:bg-[#a30000]"
+                >
+                  01021915555
+                </a>
+              </div>
+            </div>
+          }
+        />
 
         {/* Hero 4-Tab Slider + Elevated Trending */}
         <HeroSlider featured={featuredArticles} topTrending={mostRead} />

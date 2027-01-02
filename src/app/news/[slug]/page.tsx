@@ -5,6 +5,7 @@ import { prisma } from "@/lib/prisma";
 import Header from "@/components/news/Header";
 import Footer from "@/components/news/Footer";
 import SidebarWidgets from "@/components/news/SidebarWidgets";
+import AdUnit from "@/components/news/AdUnit";
 import {
   formatArabicDateTime,
   estimateReadingMinutes,
@@ -285,6 +286,13 @@ export default async function ArticlePage({
                 </div>
               </div>
             </div>
+
+            {/* In-Article AdSense Slot */}
+            <AdUnit
+              slot={process.env.NEXT_PUBLIC_ADSENSE_SLOT_ARTICLE}
+              format="auto"
+              fallback={null}
+            />
 
             {/* Article Content */}
             <div
