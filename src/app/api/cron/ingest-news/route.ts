@@ -1,76 +1,41 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { createArabicSlug } from "@/lib/utils";
+import { createArabicSlug, formatArabicDate } from "@/lib/utils";
+import {
+  TRUSTED_FEEDS,
+  parseRssXml,
+  fetchFullArticleParagraphs,
+  requiresManualApproval,
+  detectCategoryAndImage,
+  RssItem,
+} from "@/lib/news-ingestor";
 
-interface RssItem {
-  title: string;
-  link: string;
-  pubDate: string;
-  description: string;
-  sourceName: string;
-}
-
-function decodeHtmlEntities(str: string): string {
-  return str
-    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function parseRssXml(xml: string, sourceName: string): RssItem[] {
-  const items: RssItem[] = [];
-  const itemMatches = xml.match(/<item>([\s\S]*?)<\/item>/gi) || [];
-
-  for (const rawItem of itemMatches.slice(0, 6)) {
-    const titleMatch = rawItem.match(/<title>([\s\S]*?)<\/title>/i);
-    const linkMatch = rawItem.match(/<link>([\s\S]*?)<\/link>/i);
-    const dateMatch = rawItem.match(/<pubDate>([\s\S]*?)<\/pubDate>/i);
-    const descMatch = rawItem.match(/<description>([\s\S]*?)<\/description>/i);
-
-    const title = titleMatch ? decodeHtmlEntities(titleMatch[1]) : "";
-    const link = linkMatch ? linkMatch[1].trim() : "";
-    const pubDate = dateMatch ? dateMatch[1].trim() : "";
-    const description = descMatch ? decodeHtmlEntities(descMatch[1]) : "";
-
-    if (title && title.length > 12) {
-      // Clean trailing " - Reuters" or " - Google News"
-      const cleanTitle = title.replace(/\s+-\s+[^-]+$/, "").trim();
-      items.push({
-        title: cleanTitle || title,
-        link,
-        pubDate,
-        description,
-        sourceName,
-      });
-    }
-  }
-  return items;
-}
-
-async function rewriteWithGeminiIfConfigured(
-  item: RssItem
+async function rewriteWithGemini(
+  item: RssItem,
+  fullParagraphs: string[]
 ): Promise<{ title: string; excerpt: string; content: string } | null> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
 
-  try {
-    const prompt = `أنت محرر صحفي محترف في بوابة "وكالة مصر 27" الإخبارية.
-أعد صياغة الخبر التالي بأسلوب صحفي عربي رصين ومشوق ومناسب للنشر (بدون نسخ حرفي، مع الحفاظ على دقة المعلومات ونسبتها للمصدر: ${item.sourceName}).
-العنوان الأصلي: ${item.title}
-الملخص: ${item.description}
+  const rawBody =
+    fullParagraphs.length > 0
+      ? fullParagraphs.join("\n\n")
+      : item.description || item.title;
 
-أعد النتيجة بصيغة JSON فقط بهذا الشكل:
+  try {
+    const prompt = `أنت محرر صحفي محترف في "وكالة مصر 27 الإخبارية".
+أعد صياغة الخبر التالي بالكامل بأسلوب صحفي عربي رصين وشامل (من 3 إلى 5 فقرات واضحة مع عنوان فرعي <h2>) مع الحفاظ التام على دقة المعلومات ونسبتها للمصدر (${item.sourceName}).
+
+العنوان الأصلي: ${item.title}
+النص المتاح:
+${rawBody}
+
+أعد النتيجة بصيغة JSON فقط:
 {
   "title": "عنوان صحفي عربي جذاب ومختصر",
-  "excerpt": "مقدمة موجزة من سطرين",
-  "content": "<p>الفقرة الأولى...</p><h2>تفاصيل الخبر</h2><p>الفقرة الثانية...</p>"
+  "excerpt": "ملخص موجز من سطرين",
+  "content": "<p>...</p><h2>...</h2><p>...</p>"
 }`;
 
     const res = await fetch(
@@ -103,6 +68,69 @@ async function rewriteWithGeminiIfConfigured(
   }
 }
 
+async function buildDailyEgyptAnalysis(
+  authorId: string,
+  politicsCatId: string
+) {
+  const todayStr = formatArabicDate(new Date());
+  const analysisSlugPrefix = `daily-egypt-analysis-${new Date().toISOString().slice(0, 10)}`;
+
+  const existing = await prisma.article.findFirst({
+    where: { slug: { startsWith: analysisSlugPrefix } },
+    select: { id: true },
+  });
+  if (existing) return null;
+
+  const recentArticles = await prisma.article.findMany({
+    where: { status: "PUBLISHED" },
+    include: { category: { select: { name: true } } },
+    orderBy: [{ publishedAt: "desc" }],
+    take: 8,
+  });
+  if (recentArticles.length === 0) return null;
+
+  const bullets = recentArticles
+    .slice(0, 5)
+    .map((a) => `<li><strong>${a.category.name}:</strong> ${a.title}</li>`)
+    .join("\n");
+
+  const title = `التحليل اليومي للمشهد المصري.. أبرز ملفات الاقتصاد والخدمات والشارع — ${todayStr}`;
+  const content = `
+<p>تقدم <strong>وكالة مصر 27 الإخبارية</strong> قراءة تحليلية يومية لأبرز التطورات التي تشغل الشارع المصري والأسواق اليوم ${todayStr}، بناءً على متابعتها لبيانات الجهات الرسمية والتقارير الدولية.</p>
+<h2>أبرز محاور المشهد اليوم</h2>
+<ul>
+${bullets}
+</ul>
+<h2>دلالات المشهد الاقتصادي والخدمي</h2>
+<p>تشير المتابعات اليومية إلى استمرار التركيز على استقرار الأسواق المحلية ومتابعة تحركات أسعار الذهب والعملات، بالتوازي مع خطط التوسع في المشروعات التنموية والخدمات الرقمية في المحافظات.</p>
+<p>وتواصل غرفة تحرير وكالة مصر 27 رصد المستجدات على مدار الساعة وتقديم تقارير محدثة فور صدورها.</p>`.trim();
+
+  const needsApproval = requiresManualApproval(title, content);
+  const status = needsApproval ? "PENDING" : "PUBLISHED";
+
+  const created = await prisma.article.create({
+    data: {
+      title,
+      subtitle: "تحليل يومي | وكالة مصر 27",
+      slug: `${analysisSlugPrefix}-${Math.random().toString(36).slice(2, 6)}`,
+      excerpt: `قراءة تحليلية يومية لأهم ملفات الشأن المصري والأسواق والخدمات ليوم ${todayStr}.`,
+      content,
+      coverImage: "/images/news/economy-bank.jpg",
+      imageCaption: "التحليل اليومي - وكالة مصر 27",
+      status,
+      isBreaking: false,
+      isFeatured: true,
+      isOpinion: true,
+      tags: "تحليل يومي,مصر,اقتصاد,سياسة,وكالة مصر 27",
+      categoryId: politicsCatId,
+      authorId,
+      publishedAt: status === "PUBLISHED" ? new Date() : null,
+    },
+  });
+
+  return { title: created.title, source: "التحليل اليومي", status: created.status };
+}
+
 export async function POST(req: Request) {
   return handleIngest(req);
 }
@@ -112,7 +140,6 @@ export async function GET(req: Request) {
 }
 
 async function handleIngest(req: Request) {
-  // Allow either Vercel Cron secret OR logged-in ADMIN/EDITOR
   const authHeader = req.headers.get("authorization");
   const cronSecret = process.env.CRON_SECRET;
   const isCronAuthorized =
@@ -127,7 +154,6 @@ async function handleIngest(req: Request) {
     return NextResponse.json({ error: "غير مصرح" }, { status: 401 });
   }
 
-  // Default to autoPublish = true so cron & automated runs publish directly
   let autoPublish = true;
   try {
     if (req.method === "POST") {
@@ -139,21 +165,6 @@ async function handleIngest(req: Request) {
   } catch {
     // ignore
   }
-
-  const feeds = [
-    {
-      name: "رويترز (Reuters)",
-      url: "https://news.google.com/rss/search?q=site:reuters.com+OR+%D8%B1%D9%88%D9%8A%D8%AA%D8%B1%D8%B2&hl=ar&gl=EG&ceid=EG:ar",
-      categorySlug: "world",
-      coverImage: "/images/news/politics-summit.jpg",
-    },
-    {
-      name: "وكالة أنباء الشرق الأوسط (أ ش أ)",
-      url: "https://news.google.com/rss/search?q=%22%D9%88%D9%83%D8%A7%D9%84%D8%A9+%D8%A3%D9%86%D8%A8%D8%A7%D8%A1+%D8%A7%D9%84%D8%B4%D8%B1%D9%82+%D8%A7%D9%84%D8%A3%D9%88%D8%B3%D8%B7%22+OR+%22%D8%A3+%D8%B4+%D8%A3%22&hl=ar&gl=EG&ceid=EG:ar",
-      categorySlug: "politics",
-      coverImage: "/images/news/economy-bank.jpg",
-    },
-  ];
 
   const [categories, adminUser, rotationWriters] = await Promise.all([
     prisma.category.findMany(),
@@ -191,50 +202,26 @@ async function handleIngest(req: Request) {
       : [fallbackAuthorId];
   let authorIndex = 0;
 
-  function detectCategoryAndImage(
-    title: string,
-    defaultSlug: string,
-    defaultImage: string
-  ) {
-    if (/ذهب|نفط|دولار|بنك|بورصة|أسعار|اقتصاد|فائدة/.test(title)) {
-      return {
-        slug: "economy",
-        image: title.includes("ذهب")
-          ? "/images/news/gold-market.jpg"
-          : "/images/news/economy-bank.jpg",
-      };
-    }
-    if (/كرة|مباراة|دوري|منتخب|أهلي|زمالك|رياضة/.test(title)) {
-      return { slug: "sports", image: "/images/news/sports-stadium.jpg" };
-    }
-    if (/ذكاء اصطناعي|تكنولوجيا|هاتف|إنترنت|صحة|مستشفى/.test(title)) {
-      return { slug: "tech", image: "/images/news/tech-medical.jpg" };
-    }
-    if (/قطار|طريق|مرور|محافظة|طقس|أمطار/.test(title)) {
-      return { slug: "governorates", image: "/images/news/transport-train.jpg" };
-    }
-    return { slug: defaultSlug, image: defaultImage };
-  }
-
   const catMap = new Map(categories.map((c) => [c.slug, c.id]));
   const fallbackCatId = categories[0].id;
 
   let createdCount = 0;
+  let pendingApprovalCount = 0;
   let skippedCount = 0;
   const results: { title: string; source: string; status: string }[] = [];
 
-  for (const feed of feeds) {
+  for (const feed of TRUSTED_FEEDS) {
     try {
       const res = await fetch(feed.url, {
-        headers: { "User-Agent": "Madar24-NewsBot/1.0" },
+        headers: { "User-Agent": "Misr27-NewsBot/2.0" },
         cache: "no-store",
+        signal: AbortSignal.timeout(8000),
       });
       if (!res.ok) continue;
       const xml = await res.text();
-      const items = parseRssXml(xml, feed.name);
+      const items = parseRssXml(xml, feed.name, feed.limit);
 
       for (const item of items) {
-        // Deduplicate by title prefix
         const titlePrefix = item.title.slice(0, 35);
         const exists = await prisma.article.findFirst({
           where: { title: { contains: titlePrefix } },
@@ -245,20 +232,39 @@ async function handleIngest(req: Request) {
           continue;
         }
 
-        const aiRewritten = await rewriteWithGeminiIfConfigured(item);
+        // Fetch full article text paragraphs from source URL when accessible
+        const fullParagraphs = await fetchFullArticleParagraphs(item.link);
+        const aiRewritten = await rewriteWithGemini(item, fullParagraphs);
+
         const finalTitle = aiRewritten?.title || item.title;
         const finalExcerpt =
           aiRewritten?.excerpt ||
+          fullParagraphs[0] ||
           item.description ||
           `متابعة إخبارية نقلاً عن ${feed.name}`;
-        const finalContent =
-          aiRewritten?.content ||
-          `<p>${item.description || item.title}</p>
-<h2>تفاصيل المتابعة الإخبارية</h2>
-<p>أفادت <strong>${feed.name}</strong> في أحدث تقاريرها الإخبارية بتطورات هذا الملف، حيث تتابع بوابة <strong>وكالة مصر 27</strong> التفاصيل الكاملة أولاً بأول.</p>
-<p>المصدر المرجعي: <a href="${item.link}" target="_blank" rel="noreferrer">${feed.name}</a></p>`;
 
-        const status = autoPublish ? "PUBLISHED" : "PENDING";
+        const formattedBody =
+          fullParagraphs.length > 0
+            ? `<p>${fullParagraphs[0]}</p><h2>التفاصيل الكاملة</h2>${fullParagraphs
+                .slice(1)
+                .map((p) => `<p>${p}</p>`)
+                .join("\n")}<p>المصدر: <a href="${item.link}" target="_blank" rel="noreferrer">${feed.name}</a></p>`
+            : `<p>${item.description || item.title}</p><h2>تفاصيل المتابعة الإخبارية</h2><p>أفادت <strong>${feed.name}</strong> في أحدث تقاريرها الإخبارية بتطورات هذا الملف، حيث تتابع <strong>وكالة مصر 27</strong> المستجدات أولاً بأول.</p><p>المصدر المرجعي: <a href="${item.link}" target="_blank" rel="noreferrer">${feed.name}</a></p>`;
+
+        const finalContent = aiRewritten?.content || formattedBody;
+
+        // STRICT RULE: Any news about the President or Army/Armed Forces MUST wait for manual approval!
+        const mustHoldForApproval = requiresManualApproval(
+          finalTitle,
+          finalContent
+        );
+        const status =
+          mustHoldForApproval || !autoPublish ? "PENDING" : "PUBLISHED";
+
+        if (status === "PENDING") {
+          pendingApprovalCount++;
+        }
+
         const assignedAuthorId = authorPool[authorIndex % authorPool.length];
         authorIndex++;
 
@@ -278,13 +284,13 @@ async function handleIngest(req: Request) {
             coverImage: detected.image,
             imageCaption: `صورة أرشيفية - ${feed.name}`,
             status,
-            isBreaking: autoPublish && createdCount < 2,
+            isBreaking: status === "PUBLISHED" && createdCount < 2,
             isFeatured: false,
             isOpinion: false,
             tags: `وكالة مصر 27,${feed.name},أخبار اليوم`,
             categoryId: catMap.get(detected.slug) || fallbackCatId,
             authorId: assignedAuthorId,
-            publishedAt: autoPublish ? new Date() : null,
+            publishedAt: status === "PUBLISHED" ? new Date() : null,
           },
         });
 
@@ -296,9 +302,20 @@ async function handleIngest(req: Request) {
     }
   }
 
+  // Generate Daily Egyptian News Analysis once per day
+  const analysisResult = await buildDailyEgyptAnalysis(
+    authorPool[0],
+    catMap.get("politics") || fallbackCatId
+  );
+  if (analysisResult) {
+    createdCount++;
+    results.push(analysisResult);
+  }
+
   return NextResponse.json({
     ok: true,
     createdCount,
+    pendingApprovalCount,
     skippedCount,
     aiEnabled: Boolean(process.env.GEMINI_API_KEY),
     results,

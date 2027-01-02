@@ -383,7 +383,7 @@ export default function AdminDashboard({
         return;
       }
       showToast(
-        `تم سحب ${data.createdCount} خبر جديد (وتجاهل ${data.skippedCount} مكرر)`
+        `تم سحب ${data.createdCount} خبر (${data.pendingApprovalCount || 0} بانتظار موافقتك)`
       );
       fetchArticles();
     } finally {
