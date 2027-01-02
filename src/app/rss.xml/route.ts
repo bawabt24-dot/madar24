@@ -28,6 +28,13 @@ export async function GET() {
     .map((a) => {
       const link = `${baseUrl}/news/${encodeURIComponent(a.slug)}`;
       const pubDate = (a.publishedAt || a.createdAt).toUTCString();
+      const rawImg = a.coverImage || "/images/logo.jpg";
+      const imageUrl = rawImg.startsWith("http")
+        ? rawImg
+        : rawImg.startsWith("data:")
+        ? `${baseUrl}/images/logo.jpg`
+        : `${baseUrl}${rawImg}`;
+
       return `    <item>
       <title>${escapeXml(a.title)}</title>
       <link>${link}</link>
@@ -35,6 +42,7 @@ export async function GET() {
       <pubDate>${pubDate}</pubDate>
       <category>${escapeXml(a.category.name)}</category>
       <description>${escapeXml(a.excerpt || a.title)}</description>
+      <enclosure url="${escapeXml(imageUrl)}" type="image/jpeg" />
     </item>`;
     })
     .join("\n");
