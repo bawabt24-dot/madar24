@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import InstallAppButton from "./InstallAppButton";
 
 interface FooterCategory {
   id: string;
@@ -22,6 +23,7 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs font-extrabold text-gray-800">
+            <InstallAppButton />
             <span className="text-[#c90000]">للإعلانات والتعاقدات:</span>
             <a
               href="tel:01068280897"
