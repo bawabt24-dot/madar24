@@ -99,6 +99,9 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
             <Link href="/category/breaking" className="hover:text-white">
               أخبار عاجلة
             </Link>
+            <Link href="/privacy" className="hover:text-white">
+              سياسة الخصوصية
+            </Link>
           </div>
         </div>
       </div>
