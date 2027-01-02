@@ -156,11 +156,15 @@ async function handleIngest(req: Request) {
   }
 
   let autoPublish = true;
+  let upgradeExisting = false;
   try {
     if (req.method === "POST") {
       const body = await req.json().catch(() => ({}));
       if (body?.autoPublish !== undefined) {
         autoPublish = Boolean(body.autoPublish);
+      }
+      if (body?.upgradeExisting !== undefined) {
+        upgradeExisting = Boolean(body.upgradeExisting);
       }
     }
   } catch {
@@ -310,9 +314,53 @@ async function handleIngest(req: Request) {
     results.push(analysisResult);
   }
 
+  let upgradedCount = 0;
+  if (upgradeExisting) {
+    const allExisting = await prisma.article.findMany({
+      include: { category: { select: { slug: true } } },
+      orderBy: { createdAt: "desc" },
+    });
+
+    for (let i = 0; i < allExisting.length; i++) {
+      const art = allExisting[i];
+      if (art.content.length < 1100 || art.coverImage.startsWith("/images/")) {
+        const fakeItem: RssItem = {
+          title: art.title,
+          link: "https://misr27.vercel.app",
+          pubDate: art.createdAt.toUTCString(),
+          description: art.excerpt || art.title,
+          sourceName: art.subtitle?.replace("متابعة | ", "") || "وكالة مصر 27",
+        };
+        const richContent =
+          art.content.length < 1100
+            ? buildDetailedArticleBody(fakeItem, [])
+            : art.content;
+        const detected = detectCategoryAndImage(
+          art.title,
+          art.category.slug,
+          art.coverImage,
+          i
+        );
+        const nextCover = art.coverImage.startsWith("/images/")
+          ? detected.image
+          : art.coverImage;
+
+        await prisma.article.update({
+          where: { id: art.id },
+          data: {
+            content: richContent,
+            coverImage: nextCover,
+          },
+        });
+        upgradedCount++;
+      }
+    }
+  }
+
   return NextResponse.json({
     ok: true,
     createdCount,
+    upgradedCount,
     pendingApprovalCount,
     skippedCount,
     aiEnabled: Boolean(process.env.GEMINI_API_KEY),
