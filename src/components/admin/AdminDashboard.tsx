@@ -23,6 +23,7 @@ import {
   Shield,
   KeyRound,
   Bot,
+  Share2,
 } from "lucide-react";
 import { formatBytes } from "@/lib/utils";
 
@@ -391,6 +392,28 @@ export default function AdminDashboard({
     }
   };
 
+  const handlePublishToFacebook = async (art: ArticleRow) => {
+    const res = await fetch("/api/social/facebook", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ articleId: art.id }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      showToast(data.error || "تعذر النشر على فيسبوك");
+      return;
+    }
+    if (data.mode === "graph_api" || data.mode === "webhook") {
+      showToast("تم نشر الخبر تلقائياً على صفحة فيسبوك!");
+    } else if (data.shareUrl) {
+      if (data.message && navigator.clipboard) {
+        navigator.clipboard.writeText(data.message).catch(() => {});
+      }
+      window.open(data.shareUrl, "_blank", "noopener,noreferrer");
+      showToast("تم نسخ نص البوست وفتح نافذة النشر على فيسبوك");
+    }
+  };
+
   const handleChangePassword = async (targetUserId: string, targetName: string) => {
     const newPass = prompt(`أدخل كلمة المرور الجديدة لـ (${targetName}) — 6 أحرف على الأقل:`);
     if (!newPass) return;
@@ -752,6 +775,17 @@ export default function AdminDashboard({
                             )}
                             {(isEditorial || art.authorId === user.id) && (
                               <>
+                                {isEditorial && art.status === "PUBLISHED" && (
+                                  <button
+                                    type="button"
+                                    onClick={() => handlePublishToFacebook(art)}
+                                    className="inline-flex items-center gap-1 rounded bg-[#1877f2] px-2 py-1 font-bold text-white hover:bg-[#166fe5]"
+                                    title="نشر على صفحة فيسبوك"
+                                  >
+                                    <Share2 className="h-3 w-3" />
+                                    <span>فيسبوك</span>
+                                  </button>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => startEdit(art)}
