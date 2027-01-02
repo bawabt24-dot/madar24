@@ -298,25 +298,37 @@ export default function Header({ categories, breakingNews }: HeaderProps) {
             </div>
           </div>
 
-          <form
-            onSubmit={handleSearch}
-            className="flex shrink-0 items-center overflow-hidden rounded bg-[#383838]"
-          >
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث في الأخبار..."
-              className="w-full bg-transparent px-3 py-1.5 text-xs text-white placeholder-gray-400 focus:outline-none md:w-52"
-            />
-            <button
-              type="submit"
-              className="flex items-center gap-1 bg-[#c90000] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#a30000]"
+          <div className="flex shrink-0 items-center gap-2">
+            <a
+              href="https://www.facebook.com/profile.php?id=61598322603502"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded bg-[#1877f2] px-2.5 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#166fe5]"
+              title="تابع وكالة مصر 27 على فيسبوك"
             >
-              <Search className="h-3.5 w-3.5" />
-              <span>بحث</span>
-            </button>
-          </form>
+              <span>فيسبوك</span>
+            </a>
+
+            <form
+              onSubmit={handleSearch}
+              className="flex items-center overflow-hidden rounded bg-[#383838]"
+            >
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ابحث في الأخبار..."
+                className="w-full bg-transparent px-3 py-1.5 text-xs text-white placeholder-gray-400 focus:outline-none md:w-48"
+              />
+              <button
+                type="submit"
+                className="flex items-center gap-1 bg-[#c90000] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#a30000]"
+              >
+                <Search className="h-3.5 w-3.5" />
+                <span>بحث</span>
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </header>

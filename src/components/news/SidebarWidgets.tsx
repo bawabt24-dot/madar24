@@ -104,6 +104,24 @@ export default function SidebarWidgets({
         }
       />
 
+      {/* Follow on Facebook Card */}
+      <a
+        href="https://www.facebook.com/profile.php?id=61598322603502"
+        target="_blank"
+        rel="noreferrer"
+        className="flex items-center justify-between rounded bg-[#1877f2] px-4 py-3 text-white shadow-sm transition hover:bg-[#166fe5]"
+      >
+        <div>
+          <div className="text-sm font-black">تابع وكالة مصر 27 على فيسبوك</div>
+          <div className="text-[11px] text-blue-100">
+            أحدث الأخبار العاجلة لحظة بلحظة
+          </div>
+        </div>
+        <span className="rounded bg-white px-3 py-1 text-xs font-extrabold text-[#1877f2]">
+          متابعة
+        </span>
+      </a>
+
       {/* كتاب وآراء (Opinion & Writers) */}
       {opinions.length > 0 && (
         <div className="overflow-hidden rounded bg-white shadow-sm">

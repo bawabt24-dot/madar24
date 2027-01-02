@@ -319,6 +319,21 @@ export default async function ArticlePage({
               </div>
             )}
 
+            {/* Follow on Facebook Banner */}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded border border-blue-200 bg-blue-50 px-4 py-3">
+              <span className="text-xs font-extrabold text-gray-800 sm:text-sm">
+                تابع أخبار وكالة مصر 27 أولاً بأول عبر صفحتنا الرسمية على فيسبوك
+              </span>
+              <a
+                href="https://www.facebook.com/profile.php?id=61598322603502"
+                target="_blank"
+                rel="noreferrer"
+                className="rounded bg-[#1877f2] px-4 py-1.5 text-xs font-extrabold text-white transition hover:bg-[#166fe5]"
+              >
+                زيارة صفحة فيسبوك
+              </a>
+            </div>
+
             {/* Related News (الموضوعات المتعلقة) */}
             {related.length > 0 && (
               <section className="mt-8 border-t-2 border-[#c90000] pt-4">

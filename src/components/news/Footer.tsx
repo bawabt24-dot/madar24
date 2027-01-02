@@ -24,6 +24,14 @@ export default function Footer({ categories }: { categories: FooterCategory[] })
           </div>
           <div className="flex flex-wrap items-center gap-3 text-xs font-extrabold text-gray-800">
             <InstallAppButton />
+            <a
+              href="https://www.facebook.com/profile.php?id=61598322603502"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded bg-[#1877f2] px-3.5 py-2 text-xs font-extrabold text-white transition hover:bg-[#166fe5]"
+            >
+              تابعنا على فيسبوك
+            </a>
             <span className="text-[#c90000]">للإعلانات والتعاقدات:</span>
             <a
               href="tel:01068280897"
